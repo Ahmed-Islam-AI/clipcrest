@@ -47,8 +47,8 @@ read as the matching `CLIPCREST_...` one. Rename them in `.env` when you can.
 | `studio/media.py` | Downloading (yt-dlp), probing, audio |
 | `studio/auth.py`, `studio/account.py`, `studio/admin.py` | Sign-in, deleting things, the admin dashboard |
 | `studio/db.py` | Database tables (SQLAlchemy core; SQLite or PostgreSQL) |
-| `studio/earn.py` | Earn: paid clipping campaigns, link cross-checks, YouTube view counts, review and payouts (pages: `web/earn.html`, `web/earn-admin.html`) |
-| `web/index.html` | The whole signed-in app, one file, no build step |
+| `studio/earn.py` | Earn: paid clipping campaigns, link cross-checks, YouTube view counts, review and payouts (pages: `frontend/src/pages/earn`, `frontend/src/pages/earn-admin`) |
+| `frontend/` | Every page, in React (`src/app` is the signed-in app, `src/pages` the others); built into `web/dist` with `npm run build` (see `frontend/README.md`) |
 
 ## Rules worth knowing
 
@@ -65,6 +65,6 @@ read as the matching `CLIPCREST_...` one. Rename them in `.env` when you can.
   step cannot open paths longer than 260 characters on Windows.
 - **Secrets** are read from the environment or from files named by `*_FILE` settings. Never write a key, a real
   address or a personal path into a tracked file.
-- **Pages** are plain HTML, CSS and JavaScript. Keep the existing palette, no shadows, and hover states that
-  change colour only.
+- **Pages** are React, built into `web/dist`, which is committed: rebuild it after every change in `frontend/`.
+  Keep the existing palette, no shadows, and hover states that change colour only.
 - Comments and messages are written in plain language for people who do not program. Keep that tone.
