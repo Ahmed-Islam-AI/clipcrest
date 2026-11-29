@@ -1,6 +1,6 @@
 # The speech-to-text machine: the same code, built for a graphics card (NVIDIA, CUDA 12).
 # Build from the project root:  docker build -f deploy/gpu/Dockerfile -t clipcrest-asr .
-FROM python:3.11-slim
+FROM python:3.12-slim
 
 RUN apt-get update \
  && apt-get install -y --no-install-recommends ca-certificates bzip2 libasound2 \
@@ -16,7 +16,7 @@ RUN grep -v '^sherpa-onnx' requirements.txt > r.txt \
       nvidia-cuda-runtime-cu12 nvidia-cuda-nvrtc-cu12 nvidia-nvjitlink-cu12
 COPY studio studio
 
-ENV N=/usr/local/lib/python3.11/site-packages/nvidia
+ENV N=/usr/local/lib/python3.12/site-packages/nvidia
 ENV LD_LIBRARY_PATH=$N/cublas/lib:$N/cudnn/lib:$N/cufft/lib:$N/curand/lib:$N/cuda_runtime/lib:$N/cuda_nvrtc/lib:$N/nvjitlink/lib \
     CLIPCREST_DATA=/data \
     CLIPCREST_ASR_PROVIDER=cuda \
