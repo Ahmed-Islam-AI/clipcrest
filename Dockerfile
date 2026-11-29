@@ -1,5 +1,5 @@
 # ClipCrest: one image with the web server, the clip pipeline and ffmpeg.
-FROM python:3.11-slim
+FROM python:3.12-slim
 
 RUN apt-get update \
  && apt-get install -y --no-install-recommends ffmpeg ca-certificates bzip2 fonts-noto-core fonts-noto-cjk \
