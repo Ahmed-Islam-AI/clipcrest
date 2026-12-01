@@ -358,7 +358,8 @@ test.describe("feedback, toasts and errors", () => {
     expect(asked.every(v => v === asked[0] && v.length > 0)).toBeTruthy();       // nothing changed: the same token
   });
 
-  test("[GA-02, GA-01] the shared scripts are served", async ({ request }) => {
-    for (const p of ["/assets/gradient-ascii.js", "/assets/ascii.js"]) expect((await request.get(p)).status(), p).toBe(200);
+  test("[GA-01] the shared script is served", async ({ request }) => {
+    // the unused ascii.js (GA-02, Q-26) was deleted with the old pages; only gradient-ascii.js is left
+    expect((await request.get("/assets/gradient-ascii.js")).status()).toBe(200);
   });
 });
