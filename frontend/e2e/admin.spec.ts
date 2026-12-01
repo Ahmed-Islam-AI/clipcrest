@@ -97,8 +97,8 @@ test.describe("the dashboard", () => {
     await expect(d).toBeHidden();
   });
 
-  test.fixme("[ADM-ACC-01, ADM-ACC-02, ADM-ACC-03, ADM-ACC-04, ADM-LOG-02] disabling and enabling an account (Q-59)", async ({ page, admin, mode, playwright, baseURL }) => {
-    // Old-UI bug Q-59, confirmed in Edge: closing the account dialog fires its close event late, which answers the new
+  test("[ADM-ACC-01, ADM-ACC-02, ADM-ACC-03, ADM-ACC-04, ADM-LOG-02] disabling and enabling an account (Q-59)", async ({ page, admin, mode, playwright, baseURL }) => {
+    // Old-UI bug Q-59 (fixed by the React page), confirmed in Edge: closing the account dialog fires its close event late, which answers the new
     // "Disable this account?" question with No by itself, so the request is never sent.
     test.skip(mode === "local", "with sign-in off there is only the owner");
     void admin;
