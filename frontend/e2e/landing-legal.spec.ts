@@ -61,7 +61,8 @@ test.describe("landing page", () => {
       await expect(page.getByText("Earn money clipping: paid campaigns are live")).toBeHidden();
       await expect(page.getByText(/^Earn with ClipCrest\./)).toBeHidden();
       await expect(page.getByRole("link", { name: "Earn: paid campaigns" })).toBeHidden();
-      await expect(page.getByRole("link", { name: "Open ClipCrest" })).toHaveAttribute("href", "/app");
+      // React fixes Q-24: the footer says "Open ClipCrest" too, so the header's button is the one checked here
+      await expect(page.getByRole("banner").getByRole("link", { name: "Open ClipCrest" })).toHaveAttribute("href", "/app");
       await expect(page.getByRole("banner").getByRole("link", { name: "Sign in" })).toHaveCount(0);
       await expect(page.getByRole("link", { name: "Upload a video" })).toHaveAttribute("href", "/app");
     } else {
@@ -84,8 +85,8 @@ test.describe("landing page", () => {
     await expect(page.getByRole("figure", { name: "Kai Cenat GTA 6 reaction" })).toBeHidden();
   });
 
-  test.fixme("[LAND-12] signed in, the footer's Sign up becomes Open ClipCrest too (Q-24)", async ({ page, mode }) => {
-    // Old-UI quirk Q-24: the footer keeps "Sign up" for people who are signed in.
+  test("[LAND-12] signed in, the footer's Sign up becomes Open ClipCrest too (Q-24)", async ({ page, mode }) => {
+    // Old-UI quirk Q-24, fixed by the React page: the old footer kept "Sign up" for people who are signed in.
     test.skip(mode === "accounts", "the built-in owner is always signed in");
     await page.goto("/clip-maker");
     await expect(page.getByRole("contentinfo").getByRole("link", { name: "Sign up" })).toHaveCount(0);
