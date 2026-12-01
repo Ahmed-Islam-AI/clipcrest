@@ -1,0 +1,123 @@
+/* What the Earn page needs beyond Tailwind classes: motion, the sliders and the tables that become cards on phones.
+   Colours come from the theme tokens. With reduced motion, theme.css switches every animation and transition off,
+   and the blocks below start visible. */
+
+:root {
+  --e-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+  /* Blocks rise into view when scrolled to (EARN-MOT-01); the page sets data-in. --d staggers neighbours. */
+  [data-reveal]:not([data-in]) {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+}
+[data-reveal] {
+  transition: opacity 0.8s var(--e-ease), transform 0.8s var(--e-ease);
+  transition-delay: var(--d, 0s);
+}
+/* Money bars fill in (EARN-MOT-03). */
+.e-bar {
+  transition: width 1.2s var(--e-ease);
+}
+
+/* The strip of selling points under the hero (EARN-HERO-12). */
+.e-marq {
+  animation: e-slide 30s linear infinite;
+}
+@keyframes e-slide {
+  to { transform: translateX(-50%); }
+}
+
+/* The rate line under the hero's headline: dots between the parts, a list with dots on phones (EARN-HERO-04). */
+.e-rate > span {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+}
+.e-rate > span + span::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  margin: 0 12px;
+  border-radius: 50%;
+  background: var(--brand);
+}
+@media (max-width: 560px) {
+  .e-rate > span::before,
+  .e-rate > span + span::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    margin: 0 10px 0 0;
+    border-radius: 50%;
+    background: var(--brand);
+  }
+}
+
+/* The calculator's sliders */
+.e-range {
+  appearance: none;
+  width: 100%;
+  height: 8px;
+  border-radius: 99px;
+  background: var(--frame-3);
+  cursor: pointer;
+}
+.e-range::-webkit-slider-thumb {
+  appearance: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--brand);
+  border: 4px solid var(--frame);
+}
+.e-range::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--brand);
+  border: 4px solid var(--frame);
+}
+.e-range:focus-visible {
+  outline: 2px solid var(--brand-hi);
+  outline-offset: 4px;
+}
+
+/* My clips and Payouts: on phones each row becomes a small card, with the column name above each value (EARN-CLIPS-09). */
+@media (max-width: 560px) {
+  table.e-stack thead {
+    display: none;
+  }
+  table.e-stack tr {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px 14px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  table.e-stack tr:last-child {
+    border-bottom: 0;
+  }
+  table.e-stack td {
+    border: 0;
+    padding: 0;
+    text-align: left !important;
+  }
+  table.e-stack td.full {
+    grid-column: 1 / -1;
+  }
+  table.e-stack td[data-l]::before {
+    content: attr(data-l);
+    display: block;
+    font-size: 11px;
+    color: var(--faint);
+    margin-bottom: 2px;
+  }
+  table.e-stack td:empty {
+    display: none;
+  }
+}
