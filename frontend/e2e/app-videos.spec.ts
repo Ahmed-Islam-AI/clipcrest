@@ -42,6 +42,18 @@ test.describe("Home", () => {
     await expect(page.getByRole("button", { name: "Pause all posting" })).toBeVisible();
   });
 
+  test("[APP-HOME-03] the tiles also count clips and posts that belong to no creator", async ({ app: page }) => {
+    const day = (clips: number, posted: number) => ({ day: "d", clips, posted, views: 0 });
+    const post = (status: string) => ({ id: status, status, title: "t", account_name: "a", due_at: 1 });
+    await page.route(u => u.pathname === "/api/overview", r => r.fulfill({ json: {
+      paused: false, recording: 0, failed: 1, creators: [], posts: [post("scheduled"), post("failed")], daily: [day(9, 9), day(3, 2)] } }));
+    await page.reload();
+    const tile = (name: string) => page.getByText(name, { exact: true }).first().locator("xpath=..");
+    await expect(tile("Clips today").locator("b")).toHaveText("3");
+    await expect(tile("Posted today").locator("b")).toHaveText("2");
+    await expect(tile("Waiting to post · 1 failed").locator("b")).toHaveText("1");
+  });
+
   test("[APP-HOME-06, APP-CRE-01] Next steps open what they name", async ({ app: page, mode }) => {
     test.skip(mode === "local", "needs a brand-new account with nothing in it");
     await expect(page.getByRole("heading", { name: "Next steps" })).toBeVisible();
