@@ -12,6 +12,8 @@ export const paths = {
   /** The Clips tab is left out of the address, as before. */
   creator: (id: string, tab?: string) => `/creators/${encodeURIComponent(id)}${tab && tab !== "clips" ? "/" + tab : ""}`,
   settings: (tab?: string) => "/settings" + (tab ? "/" + tab : ""),
+  /** The clip editor: change a clip of this video, or (no clip) make a new one from any part of it. */
+  editor: (job: string, clip?: string) => `/editor/${encodeURIComponent(job)}${clip ? "/" + encodeURIComponent(clip) : ""}`,
 }
 
 /**
@@ -31,7 +33,8 @@ export function settingsTabs(s: Status | undefined) {
   ]
 }
 
-/** The old page's name for a view ("overview", "library", "settings", "usage", "c:<id>"), from an app address. */
+/** The old page's name for a view ("overview", "library", "settings", "usage", "c:<id>"), from an app address.
+    The clip editor (new) is "editor". */
 export function viewOf(pathname: string) {
   const [, a, b] = pathname.split("/")
   if (a === "creators" && b) {
@@ -41,5 +44,5 @@ export function viewOf(pathname: string) {
       return "c:" + b
     }
   }
-  return ({ "": "overview", videos: "library", settings: "settings", usage: "usage" } as Record<string, string>)[a ?? ""] ?? "overview"
+  return ({ "": "overview", videos: "library", settings: "settings", usage: "usage", editor: "editor" } as Record<string, string>)[a ?? ""] ?? "overview"
 }
