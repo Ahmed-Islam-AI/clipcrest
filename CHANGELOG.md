@@ -1,0 +1,87 @@
+# Changelog
+
+All notable changes to ClipCrest are written down here.
+
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
+[Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [1.0.0] - 2026-12-01
+
+The first ClipCrest release. The project was renamed from ClipKontrast, every page was rebuilt in React, and many
+bugs were fixed. The work is described phase by phase in [docs/HISTORY.md](docs/HISTORY.md).
+
+### Added
+
+- A new name, ClipCrest, with a new logo (`web/brand/logo.svg`, `logo-light.svg`, `favicon.svg`) and the "Riptide"
+  palette (navy `#0A1C29`, aqua `#3EE0CF`).
+- Links to the project's owner on GitHub and LinkedIn.
+- A new front end in `frontend/`: React 19, TypeScript, Vite, Tailwind CSS 4, shadcn/ui, TanStack Query and React
+  Router. It is built into `web/dist`, which is committed, so people who run ClipCrest never need Node.
+- A design system with one theme file (`frontend/src/styles/theme.css`) and a gallery page for development.
+- A feature inventory of every page, button, route and API call (`docs/FEATURES.md`, about 630 items).
+- A Playwright parity suite (`frontend/e2e/`, about 205 tests). It was written against the old pages first, then
+  run against the React pages to prove no feature was lost.
+- A clear message when the pages have not been built ("This page isn't built. Run npm run build in the frontend
+  folder.") instead of a crash.
+- Documentation: an English README, a setup guide (`docs/SETUP.md`), an architecture overview, this changelog, the
+  project history, contributing, security and code of conduct files.
+- GitHub setup: issue and pull request templates, and a CI workflow that runs the Python tests, the type check,
+  the linter, the build check and the Playwright suite.
+
+### Changed
+
+- Settings now start with `CLIPCREST_`. Old `CLIPKONTRAST_` settings in a `.env` still work: each is read as the
+  matching `CLIPCREST_` one.
+- A data folder made before the rename keeps working: if `clipkontrast.db` exists and `clipcrest.db` does not, the
+  old database file is used.
+- Earn (paid clipping campaigns) is hidden unless it is set up.
+- Fonts are now files inside the project, not Google Fonts. The Content Security Policy no longer allows Google's
+  font servers.
+- `/app/settings` and creator pages keep their own tabs, so a Settings tab no longer leaks into a creator's address.
+- Dialogs: pressing Enter in a field runs the main action instead of Cancel.
+- "Send to a paid campaign" asks for the link in an in-page dialog instead of the browser's own prompt.
+- When ClipCrest cannot be reached, the pages say "Can't reach ClipCrest. Check that it is running." instead of the
+  browser's raw error.
+- The Docker image uses Python 3.12.
+- The README and the setup guide are in English.
+
+### Fixed
+
+- `CLIPCREST_TRUST_PROXY=0` (or `no`) was treated as on. Now only `1`, `true`, `yes` or `on` turn it on.
+- The caption style previews did not match the real clips (wrong fonts and colours for Bounce and Clean). They now
+  use the same values as the renderer.
+- Disable and Enable in the admin dashboard never sent their request (Q-59).
+- An `/earn` redirect loop when Earn was not set up.
+- Reloading `/app/settings` with no tab landed on Home (Q-02).
+- "Connect a posting account" opened the AI tab for admins instead of Connected apps (Q-08).
+- "Mark all as read" closed the notification panel (Q-06).
+- The order of live platforms depended on the browser (Q-09).
+- A failed first status call left the app half drawn (Q-11).
+- A browser that blocks storage stopped the app from starting (Q-27).
+- The sidebar's collapse button always said "Collapse sidebar" (Q-15).
+- The legal pages loaded no web font (Q-21).
+- The landing page had no menu on phones (Q-22), and its link bar refused links without `https://` (Q-23).
+- The test runner: text encoding on Windows, port choice and time limits.
+- Python 3.10 and newer were checked to work, and `pyproject.toml` says so.
+- The Windows starter no longer rewrites the lockfiles.
+- Many smaller quirks of the old pages, listed as Q-01 to Q-100 in `docs/FEATURES.md`.
+
+### Removed
+
+- The old plain-HTML pages in `web/` (`index.html`, `landing.html`, `auth.html`, `reset.html`, `legal.html`,
+  `earn.html`, `earn-admin.html`, `admin.html`) and `web/ascii.js`. The React pages in `web/dist` replace them.
+- `SETUP-GUIDE.html`. The setup guide is now [docs/SETUP.md](docs/SETUP.md).
+- Dead code and styles from the old pages (for example the unused `view` storage key and the old Settings actions).
+
+### Known
+
+- FastAPI prints a deprecation warning for `on_event` at start-up. It is harmless and will be fixed by moving to
+  lifespan handlers.
+- The landing page needs JavaScript to show its body text.
+
+## [0.1.0] - 2026-11-24
+
+The ClipKontrast code, imported as the starting point for ClipCrest.
+
+[1.0.0]: https://github.com/Ahmed-Islam-AI/clipcrest/compare/v0.1.0...v1.0.0
+[0.1.0]: https://github.com/Ahmed-Islam-AI/clipcrest/releases/tag/v0.1.0
