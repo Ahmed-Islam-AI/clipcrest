@@ -1,0 +1,74 @@
+/* Motion on the landing page. Colours come from the theme tokens. With reduced motion, theme.css switches every
+   animation and transition off, and the blocks below start visible. */
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+  /* Blocks rise into view when scrolled to (LAND-19); the page sets data-in. --d staggers neighbours. */
+  [data-reveal]:not([data-in]) {
+    opacity: 0;
+    transform: translateY(26px);
+  }
+  .lp-ledger > div:not([data-in] *) {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+[data-reveal] {
+  transition: opacity 0.8s var(--lp-ease), transform 0.8s var(--lp-ease);
+  transition-delay: var(--d, 0s);
+}
+:root {
+  --lp-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* How it works, step 2: the four stages tick off in turn, and the bar fills */
+[data-in] .lp-tick {
+  animation: lp-tick 6s var(--lp-ease) infinite;
+  animation-delay: calc(var(--i) * 0.9s);
+}
+[data-in] .lp-tick > i {
+  animation: lp-tickdot 6s var(--lp-ease) infinite;
+  animation-delay: calc(var(--i) * 0.9s);
+}
+@keyframes lp-tick {
+  0%, 8% { color: var(--faint); }
+  14%, 100% { color: var(--text); }
+}
+@keyframes lp-tickdot {
+  0%, 8% { border-color: var(--line-2); background: transparent; }
+  14%, 100% { border-color: var(--good); background: var(--good); }
+}
+.lp-meter {
+  width: 70%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lp-meter { width: 0; }
+  [data-in] .lp-meter { animation: lp-fill 6s var(--lp-ease) infinite; }
+}
+@keyframes lp-fill {
+  0% { width: 4%; }
+  75%, 100% { width: 100%; }
+}
+
+/* Live clipping: the loudness bars */
+.lp-eq > i {
+  height: var(--h);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lp-eq > i {
+    height: 20%;
+    animation: lp-eq 1.6s ease-in-out infinite alternate;
+    animation-delay: calc(var(--i) * -0.13s);
+  }
+}
+@keyframes lp-eq {
+  to { height: var(--h); }
+}
+
+/* Every AI call accounted for: the rows arrive one by one */
+.lp-ledger > div {
+  transition: opacity 0.5s var(--lp-ease), transform 0.5s var(--lp-ease);
+  transition-delay: calc(var(--i) * 0.25s + 0.2s);
+}
