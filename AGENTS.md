@@ -22,14 +22,41 @@ read as the matching `CLIPCREST_...` one. Rename them in `.env` when you can.
 
 ## Run and test
 
-- Run: `python -m studio.server` (settings from `.env`; see `.env.example`). Needs Python 3.10+ and `ffmpeg`.
+- Set up with uv: `uv sync`. Run: `uv run python -m studio.server` (settings from `.env`; see `.env.example`), then
+  open <http://127.0.0.1:8765>. Needs Python 3.10+ and `ffmpeg`.
 - The one-click starters for a person's own computer: `Start-ClipCrest-Windows.bat`, `Start-ClipCrest-Mac.command` and
   `start-linux.sh` (the first run checks for Python and ffmpeg and installs the packages; see `scripts/`).
-- The speech model (about 480 MB) downloads by itself on first start; `python -m studio.fetch_model` gets it ahead of time.
-- Tests: `python tests/run.py`. It starts a throwaway copy on a spare port with an empty data folder. Run it
-  before and after any change to `studio/`. No keys needed.
+- The speech model (about 480 MB) downloads by itself on first start; `uv run python -m studio.fetch_model` gets it
+  ahead of time.
+- Python tests: `uv run python tests/run.py` (28 suites). It starts a throwaway copy on a spare port with an empty
+  data folder. Run it before and after any change to `studio/`. No keys needed; `ffmpeg` must be installed.
+- Front end checks, in `frontend/`: `npm run typecheck`, `npm run lint`, `npm run build`, then `npm run e2e` (the
+  Playwright parity suite, about 205 tests, against the built pages; see `frontend/e2e/README.md`). Run them after
+  any change to `frontend/`.
 - To try a risky change by hand without touching real data:
-  `CLIPCREST_DATA=<temp folder> CLIPCREST_PORT=8766 python -m studio.server`.
+  `CLIPCREST_DATA=<temp folder> CLIPCREST_PORT=8766 uv run python -m studio.server`.
+- CI (`.github/workflows/ci.yml`) runs all of the above on every push and pull request to `main`, and fails if
+  `web/dist` does not match a fresh build.
+
+## Working on the pages
+
+- The pages are React 19, TypeScript, Vite, Tailwind CSS 4, shadcn/ui, TanStack Query and React Router, in
+  `frontend/`. Node is only needed to work on them.
+- Start the Python server, then in `frontend/`: `npm ci` (first time) and `npm run dev`; open
+  <http://localhost:5173/app>. The dev server passes API calls on to the Python server.
+- **Rebuild `web/dist` with `npm run build` and commit it after every change in `frontend/`.** People who run
+  ClipCrest get the pages from there.
+- Parity tests find things only by visible role and text (`getByRole(..., { name })`, `getByLabel`, `getByText`),
+  never by CSS classes, ids or page structure.
+- Colours and radii live only in `frontend/src/styles/theme.css` (the "APP TOKENS" block).
+
+## More documentation
+
+- `docs/SETUP.md`: the setup guide for people who do not program (install, first start, AI key, updating, moving).
+- `docs/ARCHITECTURE.md`: how the back end and the pages fit together.
+- `docs/FEATURES.md`: every page, button, route and API call, and the old pages' quirks (Q-01 to Q-100).
+- `docs/GAMING.md`: gaming mode. `docs/HISTORY.md`: where ClipCrest comes from. `CHANGELOG.md`: what changed.
+- `CONTRIBUTING.md`: the developer workflow and the pull request checklist. `SECURITY.md`: reporting problems.
 
 ## Where things are
 
