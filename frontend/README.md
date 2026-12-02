@@ -5,7 +5,7 @@ finished pages are built into `web/dist`, which is committed, so people who run 
 
 ## Work on the pages
 
-1. Start the Python server as usual, from the project folder: `python -m studio.server` (port 8765).
+1. Start the Python server as usual, from the project folder: `uv run python -m studio.server` (port 8765).
 2. In this folder, the first time: `npm ci`. Then: `npm run dev`.
 3. Open <http://localhost:5173/gallery.html> for the design system, <http://localhost:5173/app> for the app, or any
    other page by its usual address (`/`, `/login`, `/reset`, `/terms`, `/earn`, `/admin`, `/admin/earn` ...).
@@ -35,7 +35,16 @@ the server ("Open ClipCrest by its own address"). If you need one, add it to `se
 `web/dist/static/`). **`web/dist` is committed: rebuild and commit it after every change here**, or people get the
 old pages.
 
-Also: `npm run typecheck`, `npm run lint`, `npm run preview`.
+Also: `npm run typecheck`, `npm run lint`, `npm run preview`. CI runs the type check, the linter and the build, and
+fails if `web/dist` does not match the fresh build.
+
+## Test
+
+`npm run e2e` runs the Playwright parity suite (about 205 tests) against the pages built into `web/dist`, so build
+first. It starts its own throwaway Python servers, so it needs `uv` and `ffmpeg` on the PATH. Locally it uses the
+Microsoft Edge already installed; with `CI=1` it uses Playwright's Chromium (`npx playwright install --with-deps
+chromium`). `npm run e2e:ui` opens the Playwright window. See [e2e/README.md](e2e/README.md) for how the tests work
+and the rules for writing them, and [CONTRIBUTING.md](../CONTRIBUTING.md) for the whole workflow.
 
 ## Colours and fonts
 
