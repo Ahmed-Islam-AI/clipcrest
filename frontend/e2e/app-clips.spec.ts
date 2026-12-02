@@ -149,6 +149,7 @@ test("[APP-CLIP-01, APP-CLIP-02, APP-CLIP-03, APP-CLIP-04, APP-CLIP-05, APP-CLIP
   await page.getByRole("button", { name: "Open clip: Insane play" }).click();
   await page.keyboard.press("Escape");
   await expect(d).toBeHidden();
+  await expect(page.getByRole("button", { name: "Open clip: Insane play" })).toBeFocused();   // the keyboard is back where it was
   await page.getByRole("button", { name: "Open clip: Insane play" }).click();
   await expect(d).toBeVisible();
   await page.mouse.click(5, 5);                                     // the dark backdrop
