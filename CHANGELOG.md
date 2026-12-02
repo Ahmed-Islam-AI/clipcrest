@@ -7,10 +7,22 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [1.0.0] - 2026-12-01
 
-The first ClipCrest release. The project was renamed from ClipKontrast, every page was rebuilt in React, and many
-bugs were fixed. The work is described phase by phase in [docs/HISTORY.md](docs/HISTORY.md).
+The first ClipCrest release. The project was renamed from ClipKontrast, every page was rebuilt in React, a clip
+editor was added, and many bugs were fixed. The work is described phase by phase in [docs/HISTORY.md](docs/HISTORY.md).
 
 ### Added
+
+- A full-screen clip editor (`/app/editor/<video>/<clip>`). Open it with **Edit in editor** on any clip.
+  - Change where a clip starts and ends while watching the original video, on a zoomable timeline with the sound
+    waveform and what was said.
+  - Click a word to start or end there. The ends snap to word edges.
+  - A phone-shaped preview shows the chosen layout and captions.
+  - Keys: Space, I, O, the arrow keys, and Ctrl+Z to undo. **Reset to AI suggestion** brings back the AI's times.
+  - **Save and re-make** replaces the clip. **Save as new clip** keeps the original.
+- **New clip** on a finished video makes a clip from any part of it. With an AI key, the AI writes its hook and title.
+- Long videos (over 40 minutes) download the extra part when a clip is stretched past what is on disk.
+  Parts of a clip that were never transcribed are transcribed before it is made, so the captions cover the whole clip.
+- Videos a browser cannot play (MKV, MOV, HEVC, live recordings) get a small preview copy for the editor.
 
 - A new name, ClipCrest, with a new logo (`web/brand/logo.svg`, `logo-light.svg`, `favicon.svg`) and the "Riptide"
   palette (navy `#0A1C29`, aqua `#3EE0CF`).
@@ -30,6 +42,7 @@ bugs were fixed. The work is described phase by phase in [docs/HISTORY.md](docs/
 
 ### Changed
 
+- A clip can be up to 10 minutes long (was 3). Over 3 minutes, YouTube posts it as a normal video, not a Short.
 - Settings now start with `CLIPCREST_`. Old `CLIPKONTRAST_` settings in a `.env` still work: each is read as the
   matching `CLIPCREST_` one.
 - A data folder made before the rename keeps working: if `clipkontrast.db` exists and `clipcrest.db` does not, the
@@ -47,6 +60,8 @@ bugs were fixed. The work is described phase by phase in [docs/HISTORY.md](docs/
 
 ### Fixed
 
+- Building the pages from Git Bash on Windows bundled React twice and every page stayed blank. The build now
+  spells the project folder the way the disk does.
 - `CLIPCREST_TRUST_PROXY=0` (or `no`) was treated as on. Now only `1`, `true`, `yes` or `on` turn it on.
 - The caption style previews did not match the real clips (wrong fonts and colours for Bounce and Clean). They now
   use the same values as the renderer.
