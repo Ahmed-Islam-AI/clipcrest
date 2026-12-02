@@ -157,7 +157,7 @@ test.describe("a creator's pages", () => {
     await expect(page.getByText(`Removes ${name}, their settings and every video and clip filed under them. This cannot be undone.`)).toBeVisible();
     await page.getByRole("button", { name: "Delete creator" }).click();
     const d = dialog(page, `Delete ${name}?`);
-    await expect(d).toContainText("This removes the creator, their settings for good. It cannot be undone.");
+    await expect(d).toContainText("This removes the creator and their settings for good. It cannot be undone.");
     const ok = d.getByRole("button", { name: "Delete creator" });
     await expect(ok).toBeDisabled();
     const typed = d.getByRole("textbox");
