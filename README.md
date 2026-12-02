@@ -34,6 +34,8 @@ computer. Your videos are not uploaded anywhere.
 - **Live stream clipping.** Record a Twitch, YouTube or Kick stream while it is live and get clips as it goes.
 - **Creators.** Give each channel you clip its own workspace, with its own settings, folder and posting accounts.
 - **Auto-posting.** Connect YouTube, Instagram and TikTok accounts and post clips without leaving ClipCrest.
+- **A clip editor.** Stretch or trim any clip while watching the original video, with the words that were said
+  under the timeline, or make a new clip from any part of the video. Clips can be up to 10 minutes long.
 - **Caption styles and layouts.** Three caption looks (Bounce, Hype, Clean) and four layouts: full frame with a
   blurred fill, zoomed in, centre crop, and gameplay with the facecam in a corner.
 - **Hindi and Urdu in Roman letters.** Captions for Hindi and Urdu speech are written the way people text
