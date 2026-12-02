@@ -34,6 +34,8 @@ test.describe("the dashboard", () => {
     // Earn campaigns: always with sign-in on; not on a downloaded copy without Earn
     await expect(page.getByRole("link", { name: "Earn campaigns" })).toHaveCount(mode === "local" ? 0 : 1);
     for (const t of ["Accounts in total", "Videos processed", "AI calls in total"]) await expect(page.getByText(t).first()).toBeVisible();
+    // the charts' side labels are whole numbers that differ, also with nothing counted yet (was 0, 1, 1)
+    expect(await page.getByRole("img", { name: "AI calls per day" }).locator("text").evaluateAll(t => t.slice(0, 3).map(e => e.textContent))).toEqual(["0", "1", "2"]);
     for (const [name, url, heading] of [["Users", /\/admin\/users$/, "Users"], ["Feedback", /\/admin\/feedback$/, "Feedback"], ["Activity", /\/admin\/activity$/, "Activity"]] as const) {
       await adminNav(page).getByRole("link", { name: new RegExp("^" + name) }).click();
       await expect(page).toHaveURL(url);
