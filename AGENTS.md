@@ -28,7 +28,7 @@ read as the matching `CLIPCREST_...` one. Rename them in `.env` when you can.
   `start-linux.sh` (the first run checks for Python and ffmpeg and installs the packages; see `scripts/`).
 - The speech model (about 480 MB) downloads by itself on first start; `uv run python -m studio.fetch_model` gets it
   ahead of time.
-- Python tests: `uv run python tests/run.py` (29 suites). It starts a throwaway copy on a spare port with an empty
+- Python tests: `uv run python tests/run.py` (31 suites). It starts a throwaway copy on a spare port with an empty
   data folder. Run it before and after any change to `studio/`. No keys needed; `ffmpeg` must be installed.
 - Front end checks, in `frontend/`: `npm run typecheck`, `npm run lint`, `npm run build`, then `npm run e2e` (the
   Playwright parity suite, about 205 tests, against the built pages; see `frontend/e2e/README.md`). Run them after
@@ -71,6 +71,7 @@ read as the matching `CLIPCREST_...` one. Rename them in `.env` when you can.
 | `studio/live.py` | Live recording and clipping |
 | `studio/transcribe.py`, `studio/asr_worker.py` | Speech to text, here or on a second machine |
 | `studio/render.py` | Cutting, layouts and captions (ffmpeg and Pillow) |
+| `studio/speakers.py` | Who is talking and where: faces, voices, picture positions that follow the talker, Split screen boxes |
 | `studio/media.py` | Downloading (yt-dlp), probing, audio |
 | `studio/auth.py`, `studio/account.py`, `studio/admin.py` | Sign-in, deleting things, the admin dashboard |
 | `studio/db.py` | Database tables (SQLAlchemy core; SQLite or PostgreSQL) |

@@ -11,6 +11,10 @@ npm run e2e:ui     # the Playwright window: watch, or run single tests
 npx playwright test e2e/app-shell.spec.ts --project=local     # one file, one server
 ```
 
+A test that fails gets one more try, here as on CI: a busy computer can slow a page past a time limit. Playwright
+lists a test that only passed on its second try as "flaky". If many tests time out, close other heavy programs or
+add `--workers=1` (slower, but nothing runs side by side).
+
 Locally the tests use the Microsoft Edge that is already installed. CI uses Playwright's Chromium and must run
 `npx playwright install --with-deps chromium` first. Python (through `uv`) and `ffmpeg` must be on the PATH.
 
@@ -80,9 +84,15 @@ Roles in brackets. "Name" is the accessible name (the visible text, or the `aria
   campaign", "Delete this clip", "Post"; post pills as text "<account> · <status>" (a posted one is a link, a failed
   one has the error as its title).
 - Clip dialog [dialog] with the heading "On the video": fields labelled "Big text", "Caption style", "Layout",
-  "Start (seconds)", "End (seconds)", "Title", "Description"; [checkbox] "Generate captions"; account checkboxes
-  "<label> · <name>"; buttons "Save and re-make clip", "Post now", "Add to queue", "Close", [link] "Download",
-  "Copy post text", "Send to a campaign".
+  "Title", "Description"; [checkbox] "Generate captions"; [link] "Change start and end in the editor" (it replaced
+  the old "Start (seconds)" and "End (seconds)" boxes); account checkboxes "<label> · <name>"; buttons "Save and
+  re-make clip", "Post now", "Add to queue", "Close", [link] "Download", "Copy post text", "Send to a campaign".
+- Clip cards also have [button] "Edit in editor"; a finished video (not a recording) has [button] "New clip".
+- Clip editor (`/app/editor/<video>/<clip>`, heading "Edit clip", or "New clip" without a clip): [slider] "Clip
+  start", "Clip end"; buttons "Play" / "Pause", "Play the clip", "Start here", "End here", "Undo", "Redo", "Zoom in",
+  "Zoom out", "Show the clip", "Show the whole video", "Reset to AI suggestion", "Load this part", "Back", "Save and
+  re-make", "Save as new clip", "Make clip"; one button per transcript word; [group] "Caption style" and the layout
+  buttons as in the composer; fields "Big text", "Title", "Description"; [figure] "How the clip looks on a phone".
 - Confirm dialogs: a dialog (or alert dialog) with the question as a heading and the buttons "Cancel" and the
   action ("Delete", "Delete clip", "Delete creator", "Delete my account", "Stop recording", "Turn on", "Post now",
   "Disconnect"). Typed confirmations have one [textbox].
