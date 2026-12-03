@@ -142,7 +142,10 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) before you open a pull request.
 ## License
 
 ClipCrest is open source under the [MIT License](LICENSE). The caption fonts in `studio/fonts/` (Anton, Archivo
-Black, Poppins) are under the SIL Open Font License.
+Black, Poppins) are under the SIL Open Font License. The models that find who is talking download by themselves the
+first time they are needed: the YuNet face finder from [opencv_zoo](https://github.com/opencv/opencv_zoo) (MIT) and
+the 3D-Speaker CAM++ voice model from the [sherpa-onnx releases](https://github.com/k2-fsa/sherpa-onnx/releases)
+(Apache 2.0).
 
 Only clip videos that are yours or that you have permission to use, and follow the rules of the sites you post to.
 
