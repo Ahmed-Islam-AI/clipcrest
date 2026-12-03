@@ -6,13 +6,14 @@
 //   2s while anything is being made, 4s otherwise, 20s while the tab is hidden; each wait starts after the answer.
 //   Showing the tab again or focusing the window asks at once.
 // - /api/status is asked once at start and then every 15 seconds.
-// - Failures are silent: polling just carries on.
+// - Failures are silent: polling just carries on. After two syncs in a row could not reach the server at all, the
+//   banner says ClipCrest stopped (useServerDown); the next answer takes it away.
 //
 // Everything lands in TanStack Query, so components read it with the hooks below and redraw when it changes.
 
-import { useEffect, useState } from "react"
+import { useEffect, useState, useSyncExternalStore } from "react"
 import { useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query"
-import { api } from "./api"
+import { ApiError, api } from "./api"
 import type { Account, AiBrief, Creator, Job, Status, SyncData } from "./types"
 
 export const keys = {
@@ -65,9 +66,27 @@ async function pull() {
   else await qc.invalidateQueries({ queryKey: keys.overview })
 }
 
+let missed = 0 // syncs in a row that could not reach the server
+const downSubs = new Set<() => void>()
+function setMissed(n: number) {
+  const was = missed >= 2
+  missed = n
+  if (was !== missed >= 2) downSubs.forEach((f) => f())
+}
+
+/** True while the server can't be reached at all (stopped, or this computer is offline). */
+export function useServerDown() {
+  return useSyncExternalStore((f) => (downSubs.add(f), () => void downSubs.delete(f)), () => missed >= 2)
+}
+
 /** Ask the server now instead of waiting for the timer (APP-SYNC-08). Resolves when the answer is in the cache. */
 export function refreshSync() {
-  chain = chain.then(() => pull().catch(() => {}))
+  chain = chain.then(() =>
+    pull().then(
+      () => setMissed(0),
+      (e) => setMissed(e instanceof ApiError && e.status === 0 ? missed + 1 : 0),
+    ),
+  )
   return chain
 }
 
@@ -95,7 +114,7 @@ function nextWait() {
   if (document.hidden) return 20000
   const { jobs, creators } = qc?.getQueryData<SyncData>(keys.sync) ?? EMPTY
   const waiting = creators.some((c) => (Object.keys(c.channels ?? {}).length && !c.profile?.pic) || (c.live_job && !jobs.some((j) => j.id === c.live_job)))
-  const active = jobs.some((j) => ["queued", "running", "live"].includes(j.status) || j.clips.some((c) => c.status === "queued" || c.status === "rendering"))
+  const active = jobs.some((j) => ["queued", "running", "live"].includes(j.status) || j.clips.some((c) => c.status === "queued" || c.status === "rendering" || c.fetching))
   return waiting ? 1000 : active ? 2000 : 4000
 }
 
