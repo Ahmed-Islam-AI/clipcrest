@@ -112,8 +112,8 @@ test("[APP-CLIP-01, APP-CLIP-02, APP-CLIP-03, APP-CLIP-04, APP-CLIP-05, APP-CLIP
   await expect(d.getByText("Words 85 · Reaction 70")).toBeVisible();
   await expect(d.getByText("Big reaction and clear words")).toBeVisible();
   await expect(d.getByLabel("Big text")).toHaveValue("He did WHAT");
-  await expect(d.getByLabel("Start (seconds)")).toHaveValue("10");
-  await expect(d.getByLabel("End (seconds)")).toHaveValue("42.5");
+  // start and end moved to the clip editor (the old page had number boxes "Start (seconds)" and "End (seconds)")
+  await expect(d.getByRole("link", { name: "Change start and end in the editor" })).toHaveAttribute("href", `/app/editor/${JOB}/c1`);
   await expect(d.getByLabel("Title")).toHaveValue("Insane play");
   await expect(d.getByLabel("Description")).toHaveValue("Watch till the end");
   await expect(d.getByLabel("Caption style")).toHaveValue("bounce");
@@ -154,6 +154,33 @@ test("[APP-CLIP-01, APP-CLIP-02, APP-CLIP-03, APP-CLIP-04, APP-CLIP-05, APP-CLIP
   await expect(d).toBeVisible();
   await page.mouse.click(5, 5);                                     // the dark backdrop
   await expect(d).toBeHidden();
+});
+
+test("[APP-CLIP-03, APP-CLIP-10] the AI's other ideas for the big text and the title: one click uses one", async ({ page }) => {
+  const data = fixture("sync-clips");
+  Object.assign(data.jobs[0].clips[0], { hooks: ["He did WHAT", "NO WAY", "THE LAST SECOND"], titles: ["Insane play", "He clutched it"] });
+  await mockSync(page, data);
+  await openApp(page, "/app/videos", "All videos");
+  const render = await fakeWrite(page, "POST", /\/render$/);
+  await page.getByRole("button", { name: "Open clip: Insane play" }).click();
+  const d = page.getByRole("dialog").filter({ has: page.getByRole("heading", { name: "On the video" }) });
+  const hooks = d.getByRole("group", { name: "Big text ideas" });
+  await expect(hooks.getByRole("button")).toHaveText(["He did WHAT", "NO WAY", "THE LAST SECOND"]);
+  await expect(hooks.getByRole("button", { name: "He did WHAT" })).toHaveAttribute("aria-pressed", "true");   // the one in use
+  await hooks.getByRole("button", { name: "NO WAY" }).click();
+  await expect(d.getByLabel("Big text", { exact: true })).toHaveValue("NO WAY");
+  await expect(hooks.getByRole("button", { name: "NO WAY" })).toHaveAttribute("aria-pressed", "true");
+  await expect(hooks.getByRole("button", { name: "He did WHAT" })).toHaveAttribute("aria-pressed", "false");
+  await d.getByRole("group", { name: "Title ideas" }).getByRole("button", { name: "He clutched it" }).click();
+  await expect(d.getByLabel("Title", { exact: true })).toHaveValue("He clutched it");
+  await d.getByRole("button", { name: "Save and re-make clip" }).click();
+  await expect(page.getByText("Re-making the clip…")).toBeVisible();
+  expect(render[0].body).toMatchObject({ hook: "NO WAY", title: "He clutched it" });
+  // a clip the AI gave no other ideas for shows no choice
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Open clip: The second one" }).click();
+  await expect(d.getByText("Score 65")).toBeVisible();
+  await expect(d.getByRole("group", { name: /ideas$/ })).toHaveCount(0);
 });
 
 test("[APP-CLIP-02, APP-CLIP-07, APP-VID-13] a clip that failed, and posting with no accounts", async ({ page }) => {
