@@ -1,4 +1,5 @@
 import { createBrowserRouter, Navigate } from "react-router"
+import Editor from "./features/editor"
 import Home from "./features/home"
 import Usage from "./features/usage"
 import Videos from "./features/videos"
@@ -17,6 +18,7 @@ export const router = createBrowserRouter(
         { path: "usage", element: <Usage /> },
         { path: "settings/:tab?", element: <SettingsRoute /> },
         { path: "creators/:id/:tab?", element: <CreatorRoute /> },
+        { path: "editor/:jid/:cid?", element: <Editor /> },
         { path: "*", element: <Navigate to={paths.home} replace /> }, // anything else under /app opens Home
       ],
     },
