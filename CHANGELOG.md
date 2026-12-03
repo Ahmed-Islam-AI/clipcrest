@@ -19,10 +19,29 @@ editor was added, and many bugs were fixed. The work is described phase by phase
   - A phone-shaped preview shows the chosen layout and captions.
   - Keys: Space, I, O, the arrow keys, and Ctrl+Z to undo. **Reset to AI suggestion** brings back the AI's times.
   - **Save and re-make** replaces the clip. **Save as new clip** keeps the original.
+  - **Cut out the middle:** **Split** (or S) at the playhead, choose a part, then **Delete**. **Put it back**
+    restores it. Playback skips removed parts, and the captions follow the joined clip.
+  - **Picture position:** on wide videos, drag the picture in the phone preview to choose what the 9:16 frame shows.
+    Each drag sets a position at that moment, and the frame moves smoothly between positions.
+  - **Captions tab:** retype a misheard word, highlight it or hide it. Fixes belong to that clip only and survive
+    changes to its start and end.
+  - A filmstrip of small pictures along the timeline. **Start over** clears cuts, positions and caption fixes.
+- **Follow the speaker:** on wide videos in the Fill screen layout, ClipCrest finds the faces (OpenCV), tells the
+  voices apart and moves the frame to whoever is talking, by itself when a clip is first made. **Follow the speaker**
+  in the editor does it again; every position it sets can be dragged or removed. It runs on this computer, with two
+  small free models (about 30 MB) downloaded the first time.
+- **Split screen** layout: two people, one above the other.
+- **AI ideas:** the AI writes 3 hooks and 3 titles for each clip. One click under **Big text** or **Title** uses
+  another one, in the clip dialog and the editor.
+- **Why this clip** in the editor: the clip's score and the AI's reason for picking it.
 - **New clip** on a finished video makes a clip from any part of it. With an AI key, the AI writes its hook and title.
 - Long videos (over 40 minutes) download the extra part when a clip is stretched past what is on disk.
   Parts of a clip that were never transcribed are transcribed before it is made, so the captions cover the whole clip.
 - Videos a browser cannot play (MKV, MOV, HEVC, live recordings) get a small preview copy for the editor.
+- **Remove key** in Settings, AI: clips go back to being picked by loudness. Before, the only way was to delete
+  `ai.json` from the data folder by hand.
+- A "ClipCrest stopped" banner when the pages can't reach the server, instead of only red messages after each click.
+  It goes away by itself when ClipCrest is back.
 
 - A new name, ClipCrest, with a new logo (`web/brand/logo.svg`, `logo-light.svg`, `favicon.svg`) and the "Riptide"
   palette (navy `#0A1C29`, aqua `#3EE0CF`).
@@ -43,6 +62,8 @@ editor was added, and many bugs were fixed. The work is described phase by phase
 ### Changed
 
 - A clip can be up to 10 minutes long (was 3). Over 3 minutes, YouTube posts it as a normal video, not a Short.
+- Highlighted caption words now stand out in every style. In Bounce they are green and in Clean aqua; before, they
+  were drawn white like every other word, so only Hype showed them.
 - Settings now start with `CLIPCREST_`. Old `CLIPKONTRAST_` settings in a `.env` still work: each is read as the
   matching `CLIPCREST_` one.
 - A data folder made before the rename keeps working: if `clipkontrast.db` exists and `clipcrest.db` does not, the
@@ -56,10 +77,14 @@ editor was added, and many bugs were fixed. The work is described phase by phase
 - When ClipCrest cannot be reached, the pages say "Can't reach ClipCrest. Check that it is running." instead of the
   browser's raw error.
 - The Docker image uses Python 3.12.
+- Start-up code uses FastAPI's lifespan handler instead of the old `on_event`, which is deprecated.
 - The README and the setup guide are in English.
 
 ### Fixed
 
+- Settings, AI still said "Ready" after a test failed. It now says "Not working" with the reason, until a test answers.
+- On phones, the open Settings section could be scrolled out of sight in the sideways list. It is now scrolled into view.
+- A copy with its own commits that were never pushed was told "a new version is out". It no longer is.
 - Building the pages from Git Bash on Windows bundled React twice and every page stayed blank. The build now
   spells the project folder the way the disk does.
 - `CLIPCREST_TRUST_PROXY=0` (or `no`) was treated as on. Now only `1`, `true`, `yes` or `on` turn it on.
@@ -90,8 +115,6 @@ editor was added, and many bugs were fixed. The work is described phase by phase
 
 ### Known
 
-- FastAPI prints a deprecation warning for `on_event` at start-up. It is harmless and will be fixed by moving to
-  lifespan handlers.
 - The landing page needs JavaScript to show its body text.
 
 ## [0.1.0] - 2026-11-24
