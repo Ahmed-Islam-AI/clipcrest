@@ -337,12 +337,15 @@ test.describe("feedback, toasts and errors", () => {
     await toLogin;
   });
 
-  test("[APP-ERR-08, APP-SYNC-09] offline: actions say the server can't be reached, polling stays quiet, and it recovers", async ({ app: page, context }) => {
+  test("[APP-ERR-08, APP-ERR-15, APP-SYNC-09] offline: actions say the server can't be reached, a banner says it stopped, and it recovers", async ({ app: page, context }) => {
+    const stopped = page.getByText("ClipCrest stopped.");
     await context.setOffline(true);
     await page.getByRole("button", { name: "Pause all posting" }).click();
     // Q-12: the old page showed the browser's own "Failed to fetch"; the React app says this instead
     await expect(page.getByText("Can't reach ClipCrest. Check that it is running.")).toBeVisible();
+    await expect(stopped).toBeVisible({ timeout: 15_000 });                     // after two syncs that got no answer
     await context.setOffline(false);
+    await expect(stopped).toBeHidden({ timeout: 10_000 });
     await page.getByRole("button", { name: "Pause all posting" }).click();
     await expect(page.getByRole("button", { name: "Resume posting" })).toBeVisible();
     await page.getByRole("button", { name: "Resume posting" }).click();
