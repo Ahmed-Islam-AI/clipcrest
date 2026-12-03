@@ -254,7 +254,14 @@ Server lines are where the route is declared in `studio/server.py`.
 | PUT | `/api/upload/<id>/<n>` (raw bytes) | L962-983 | the account that started it | APP-UPL-06 |
 | POST | `/api/upload/<id>/finish` | L986-1020 | the account that started it | APP-UPL-06 |
 | DELETE | `/api/upload/<id>` | L1023-1027 | the account that started it | APP-UPL-06 |
-| POST | `/api/jobs/<job>/clips/<clip>/render` | L1030-1043 | signed in; 20 per 10 min | APP-CLIP-06 |
+| POST | `/api/jobs/<job>/clips/<clip>/render` | L1030-1043 | signed in; 20 per 10 min; 3 to 600 s | APP-CLIP-06, the clip editor |
+| GET | `/api/jobs/<job>/editor[?clip=]` | L1086 | signed in, own jobs | the clip editor (new, not in the old pages) |
+| GET | `/api/jobs/<job>/words?from=&to=` | L1092 | signed in, own jobs; at most 900 s at a time | the clip editor |
+| GET | `/api/jobs/<job>/peaks[?clip=]` | L1102 | signed in, own jobs | the clip editor |
+| GET | `/api/jobs/<job>/speakers?[clip=&]start=&end=` | new | signed in, own jobs; one at a time | the clip editor (APP-EDIT-16, APP-EDIT-17): `{making: true}` while it works, then `frame`, `split`, `people`, `voices`, `error` |
+| POST | `/api/jobs/<job>/clips/<clip>/extend` | L1111 | signed in; 20 per 10 min | the clip editor ("Load this part") |
+| POST | `/api/jobs/<job>/clips` | L1126 | signed in; 20 per 10 min; not for live recordings | the clip editor (New clip, Save as new clip) |
+| GET | `/media/<job>/source[?clip=]` (video, byte ranges) | L1223 | signed in, own jobs | the clip editor's player |
 | DELETE | `/api/jobs/<job>` | L1046-1052 | signed in | APP-VID-05 |
 | DELETE | `/api/jobs/<job>/clips/<clip>` | L1064-1072 | signed in | APP-VID-17 |
 | POST | `/api/bulk/delete` | L1075-1080 | signed in; 30 per 10 min | APP-VID-19 |
@@ -289,6 +296,7 @@ Server lines are where the route is declared in `studio/server.py`.
 |---|---|---|---|---|
 | GET | `/api/ai` | L1358-1361 | admin | APP-SET-04..08 |
 | PUT | `/api/ai` | L1364-1375 | admin | APP-SET-09 |
+| DELETE | `/api/ai` | new | admin | APP-SET-25 |
 | POST | `/api/ai/models` | L1378-1389 | admin; 30 per 10 min | APP-SET-08 |
 | POST | `/api/ai/test` | L1392-1401 | admin; 20 per 10 min | APP-SET-09 |
 | GET | `/api/storage` | L1500-1504 | admin | APP-SET-18..22 |
@@ -687,6 +695,8 @@ creator's Clips tab (L1384-1414). Nothing starts until "Make clips" is pressed.
   - Trigger: `input[data-pacc]`, `[data-act=postnow]`, `[data-act=postqueue]` (L2202-2206, L2534-2540) · API: `POST /api/posts {job, clip, accounts, now}` · State: `accounts[]` (`id`, `label`, `name`) · Notes: account boxes read "<label> · <name>". None ticked → "Tick at least one account first.". "Post now" asks "Post now?" "This clip goes to N account(s) straight away." Results: "Posting now" or "Added to the queue". With no accounts: "No accounts connected yet. Connect one in Settings.". The current post pills (APP-VID-16) show above and refresh while open. Server: "Nothing was queued. Pick at least one account this clip has not already gone to." (400), "That clip is not ready" (404).
 - [ ] **APP-CLIP-08 Dialog footer.** "Download" (when done), "Copy post text", "Send to a campaign" (with Earn).
   - Trigger: L2207-2210.
+- [ ] **APP-CLIP-10 The AI's ideas.** Under "Big text" and "Title", "AI ideas:" with up to 3 hooks or titles the AI wrote; one click puts one in the field, and the one in use is marked. Nothing shows when the AI wrote only one (older clips, loudness picks).
+  - State: `hooks[]`, `titles[]` (the AI's first choice first).
 - [ ] **APP-CLIP-09 Closing.** ✕, Esc, or a click on the dark backdrop closes it.
   - Trigger: `[data-act=closedlg]`, native Esc, backdrop click (L2216-2217, L2357) · Notes: the dialog is emptied on close (the video stops). It closes by itself if the clip disappears (deleted elsewhere, L2181).
 
@@ -772,6 +782,11 @@ creator's Clips tab (L1384-1414). Nothing starts until "Make clips" is pressed.
   - Trigger: `#ai_model` + `datalist#ai_models`, `[data-act=aimodels]` (L2080-2081, L2321-2330) · API: `POST /api/ai/models {provider, base_url, key}` · Notes: hint "A fast, inexpensive model is the right choice. Add a second one after a comma to fall back on."; result toasts "N models found. Click the model box to pick one." or "The service listed no models. Type the model yourself."; the button is disabled while asking. Server errors (502) explain what went wrong.
 - [ ] **APP-SET-09 Save and test.** Saves the AI settings and checks the AI answers; "Test again" only checks.
   - Trigger: `[data-act=aisave]`, `[data-act=aitest]` (L2083, L2331-2342) · API: `PUT /api/ai {provider, models, base_url, key}` then `POST /api/ai/test`, then `GET /api/status` and the section reloads · Notes: "Saved. <model> answered, so the AI is ready." or red "Saved, but the test failed. <reason>". "Test again" shows only when ready.
+- [ ] **APP-SET-24 A failed test.** After a test or an AI call fails, the section shows a red "Not working" badge with the reason instead of "Ready". A test that answers, or saving new settings, clears it.
+  - API: `GET /api/ai` `problem`; `POST /api/ai/test` sets or clears it (also shown in the banner, APP-ERR-03).
+- [ ] **APP-SET-25 Remove key.** "Remove key" (shown when the AI was saved from this page) asks "Remove the AI key?", then deletes the saved service, model and key. Clips are picked by loudness again, unless `.env` sets up an AI ("Removed. The AI set up in the .env file is used now.").
+  - API: `DELETE /api/ai` · State: `saved_here`.
+- [ ] **APP-SET-26 Section links on phones.** The links scroll sideways; the open section's link is scrolled into view.
 - [ ] **APP-SET-10 Profile.** Picture, name, email, whether the email is confirmed, sign-in method, account type, member since.
   - Trigger: Profile section (L2086-2095) · State: `user.name`, `email`, `verified`, `google`, `has_password`, `is_admin`, `created_at`, `photo` · Notes: "Confirmed" / "Not confirmed" pill; "Google and password", "Google" or "Email and password"; "Admin" / "Standard"; date in the browser's locale, for example "November 24, 2026" in en-US; with Google: "Your name and picture come from your Google account.". Nothing here can be edited.
 - [ ] **APP-SET-11 Password.** Change the password, or set one for a Google-only account.
@@ -935,7 +950,7 @@ There are no global keyboard shortcuts. These are all the keys the page handles 
   - Trigger: L2567 · API: `GET /api/status`.
 - [ ] **APP-SYNC-08 Sync after actions.** Saving, deleting, starting and stopping sync straight away instead of waiting for the timer.
   - Trigger: `tick()` calls after actions (for example L1690, L1886, L2410, L2469).
-- [ ] **APP-SYNC-09 Errors are silent.** A failed sync or status call shows nothing; polling just carries on.
+- [ ] **APP-SYNC-09 Errors are quiet.** A failed sync or status call shows no toast; polling just carries on. Two syncs in a row that cannot reach the server show the "ClipCrest stopped" banner (APP-ERR-15).
   - Trigger: L2244, L2567 · Notes: see APP-ERR-08.
 - [ ] **APP-SYNC-10 Local clocks.** The current step's clock counts every second between syncs.
   - Trigger: L1776 · State: `S.syncAt`.
@@ -961,7 +976,7 @@ AI not answering, new version, email not confirmed, AI not set up.
 - [ ] **APP-ERR-07 Signed out while using the app.** Any 401, from a call or an upload, sends the browser to `/login`.
   - Trigger: L932, L1610, L1646.
 - [ ] **APP-ERR-08 Offline or server stopped.** Polling fails silently and resumes when the server is back; actions show a red toast with the browser's network error; link checks retry once (APP-COMP-05); uploads say "Upload failed. Check your connection.".
-  - Trigger: L2244, L2541 · Notes: there is no "offline" banner (Q-12).
+  - Trigger: L2244, L2541 · Notes: the old page had no "offline" banner (Q-12); the React app shows one (APP-ERR-15).
 - [ ] **APP-ERR-09 Server restarted.** Data reloads by itself (APP-SYNC-06). Uploads that were half-way are deleted at start-up, so their next piece answers "This upload has expired. Start it again." (server L67-71, L912).
 - [ ] **APP-ERR-10 Errors from any action.** The server's message in a red toast with "Report"; the pressed button works again.
   - Trigger: L2541.
@@ -969,6 +984,39 @@ AI not answering, new version, email not confirmed, AI not set up.
 - [ ] **APP-ERR-12 Failed videos and clips.** See APP-VID-09 and APP-VID-13.
 - [ ] **APP-ERR-13 Earn-only server.** Non-admins never reach the app (they are sent to `/earn#me`); if a non-admin page still calls a clip-making API, it gets the Earn-only 403 message (section 4.3).
 - [ ] **APP-ERR-14 Settings that fail to load.** The error replaces the section (APP-SET-03).
+- [ ] **APP-ERR-15 ClipCrest stopped.** When two syncs in a row cannot reach the server, a banner above all others says "ClipCrest stopped. Start it again, or check the connection. This page reconnects by itself."; the next answer takes it away.
+
+### 8.25 The clip editor (APP-EDIT)
+
+New in ClipCrest, not part of the old pages. Route `/app/editor/<video>/<clip>` (a new clip: no `<clip>`). Server routes:
+section 5. Tests: `frontend/e2e/app-editor.spec.ts`.
+
+- [x] **APP-EDIT-01 Open and edit.** Start/end handles, the keys (Space, I, O, arrows, Ctrl+Z/Y), a clip or video that is gone.
+- [x] **APP-EDIT-02 Drag with the mouse.** The handles snap to word edges, and a whole drag is one undo step.
+- [x] **APP-EDIT-03 Words.** Clicking a word moves the nearer end there.
+- [x] **APP-EDIT-04 Reset and save.** "Reset to AI suggestion" restores the times; "Save and re-make" sends everything.
+- [x] **APP-EDIT-05 New clips.** "New clip" on a video; "Save as new clip" keeps the original; refusals show as toasts.
+- [x] **APP-EDIT-06 Not downloaded yet.** "Load this part", and the note on clips over 3 minutes.
+- [x] **APP-EDIT-07 Preview copy.** "Getting the preview ready…", then it plays.
+- [x] **APP-EDIT-08 From the clip dialog.** The dialog opens the editor, and Back returns to it.
+- [x] **APP-EDIT-09 Phones.** It fits 390 px with no sideways scroll, with zoom buttons and big handles, and works by touch.
+- [x] **APP-EDIT-10 Split and delete.** Removed parts are hatched; "Put it back"; playback skips them; saved as `cuts`.
+- [x] **APP-EDIT-11 Picture position.** Positions are set by dragging or arrow keys; "Remove this position", "Centre
+  again", "Start over"; saved as `frame`.
+- [x] **APP-EDIT-12 Captions tab.** Change, highlight or hide words, shown in the phone preview; saved as
+  `caption_edits` by word time.
+- [x] **APP-EDIT-13 Filmstrip.** Pictures appear on the timeline when ready, without holding up the editor.
+- [x] **APP-EDIT-14 Why this clip.** Above the tabs, the clip's score (or "Clipped by hand") and the AI's reason for picking it, as in the clip dialog (APP-CLIP-03).
+- [x] **APP-EDIT-15 The AI's ideas.** The same "AI ideas:" as APP-CLIP-10 under "Big text" and "Title"; the phone preview shows the chosen hook at once.
+- [x] **APP-EDIT-16 Follow the speaker.** Only with Fill screen or Split screen on a video wider than tall. Asks the
+  speakers route every 1.5 s, saying "Finding who's talking…", then replaces the picture positions with what it found
+  in one undo step and says "Following N people" or "No faces found, so the picture stays centred."; a problem is a
+  red toast.
+- [x] **APP-EDIT-17 Split screen.** A layout tile ("Split screen", from `status.layouts`). It switches shot by shot
+  (`split_shots`): in two-person shots the phone shows one person on top and the other below; in close-ups it shows
+  the full picture following the talker, and the picture-position tools work there as in Fill screen. Until the two
+  people are known (the clip's `split` or Follow the speaker) a note says "The two people are found when the clip is
+  made. Press Follow the speaker to see them now." The save sends `split` and `split_shots`.
 
 ## 9. Landing page: `web/landing.html`
 
@@ -2303,7 +2351,8 @@ fall back to the `data-act` attribute only where the old page has no accessible 
   mocked answer it fills the suggestions and says "N models found ...". "Save and test" sends `PUT /api/ai` then
   `POST /api/ai/test` (fails offline: "Saved, but the test failed. ..."); with the test mocked: "Saved. <model>
   answered, so the AI is ready." and "Test again" appears. Switching to another service clears model and address.
-  Covers APP-SET-01..09.
+  Covers APP-SET-01..09. A failed test shows "Not working" with the reason; "Remove key" asks first, then shows
+  "Not set up" again (APP-SET-24, APP-SET-25).
 - `SCN-22` **Profile, password, sign-out, delete (ON).** Profile shows name, email, "Confirmed", "Email and
   password", "Standard", the join date. Security: wrong current password shows the server's error; a right one shows
   "Password changed. Other devices were signed out."; "Forgot it?" links to `/reset`. Patch `/api/status` to
