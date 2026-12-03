@@ -15,6 +15,7 @@ The router's basename is `/app`, so inside the app `/` means `/app`. Use the hel
 | `/app/usage` | `features/usage` | |
 | `/app/settings/:tab` | `features/settings` | `/app/settings` and tabs this user may not see go to the first allowed tab (`settingsTabs()`) |
 | `/app/creators/:id` (Clips), `/setup`, `/activity` | `features/creators` | unknown creator → Home; `/clips` is tidied to `/app/creators/:id` |
+| `/app/editor/:jid/:cid?` | `features/editor` | the clip editor; without a clip it makes a new one. No sidebar on wide screens. Open it with `state: { back: true }` so saving and Back return to that page |
 | anything else | Home | |
 
 History: the sidebar and any `navigate(...)` add an entry; creator tabs replace it (the shell does this). Going to a
