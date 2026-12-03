@@ -136,8 +136,8 @@ export function Setup({ c }: { c: Creator }) {
   }
   const remove = () =>
     attempt(async () => {
-      const what = nJobs ? `, and their ${nJobs} video${nJobs === 1 ? "" : "s"} with all the clips` : ""
-      if (!(await askTyped(`Delete ${c.name}?`, `This removes the creator, their settings${what} for good. It cannot be undone.`, c.name, "Delete creator"))) return
+      const what = nJobs ? `, their settings and their ${nJobs} video${nJobs === 1 ? "" : "s"} with all the clips` : " and their settings"
+      if (!(await askTyped(`Delete ${c.name}?`, `This removes the creator${what} for good. It cannot be undone.`, c.name, "Delete creator"))) return
       await api(url, { method: "DELETE" })
       navigate(paths.home)
       patchSync((d) => ({ ...d, creators: d.creators.filter((x) => x.id !== c.id), jobs: d.jobs.filter((j) => j.creator !== c.id) }))
