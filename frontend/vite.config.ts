@@ -1,10 +1,12 @@
-import { renameSync } from "node:fs"
+import { realpathSync, renameSync } from "node:fs"
 import path from "node:path"
 import tailwindcss from "@tailwindcss/vite"
 import react from "@vitejs/plugin-react"
 import { defineConfig, type Plugin } from "vite"
 
-const root = import.meta.dirname
+// This folder as the disk spells it ("D:\..." on Windows, however the shell typed it), the same way Vite spells the
+// packages it reads. Two spellings of one folder (Git Bash gives "d:\...") bundled React twice: every page stayed blank.
+const root = realpathSync.native(import.meta.dirname)
 const outDir = path.resolve(root, "../web/dist")
 
 // The pages that are built into web/dist, as { name in web/dist: HTML file in frontend/ }.
@@ -71,6 +73,7 @@ const api = `http://127.0.0.1:${process.env.CLIPCREST_DEV_API_PORT || 8765}`
 const proxied = ["/api/", "/media/", "/brand/", "/assets/", "/auth/", "/oauth/", "/pub/", "/earn/cover/", "/healthz", "/favicon.ico"]
 
 export default defineConfig({
+  root, // never the shell's current folder, for the same reason
   base: "/",
   plugins: [react(), tailwindcss(), renamePages(), devPageAddresses()],
   resolve: { alias: { "@": path.resolve(root, "src") } },
