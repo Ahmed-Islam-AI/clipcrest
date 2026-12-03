@@ -70,6 +70,53 @@ test.describe("AI", () => {
   });
 });
 
+test.describe("AI, when it fails", () => {
+  test("[APP-SET-24, APP-SET-25] a failed test says Not working instead of Ready; Remove key goes back to loudness", async ({ page, admin }) => {
+    void admin;
+    const why = "Gemini refused the key. Paste a working key under Settings, AI.";
+    let conf: Record<string, unknown> = { ready: true, label: "Gemini", models: ["gemini-2.5-flash"], has_key: true, key_hint: "WXYZ", saved_here: true, problem: "" };
+    const removed: string[] = [];
+    await page.route(u => u.pathname === "/api/ai", async (r, req) => {
+      const real = await (await r.fetch({ method: "GET" })).json();
+      if (req.method() === "DELETE") { removed.push(req.method()); conf = { ready: false, has_key: false, saved_here: false, problem: "" }; }
+      await r.fulfill({ json: { ...real, ...conf } });
+    });
+    await page.route(u => u.pathname === "/api/ai/test", r => { conf.problem = why; return r.fulfill({ status: 502, json: { detail: why } }); });
+    await openApp(page, "/app/settings/ai", "Settings");
+    await expect(page.getByText("Ready", { exact: true })).toBeVisible();
+    await page.getByRole("button", { name: "Test again" }).click();
+    await expect(page.getByText(`Saved, but the test failed. ${why}`)).toBeVisible();
+    await expect(page.getByText("Not working", { exact: true })).toBeVisible();
+    await expect(page.getByText(why, { exact: true })).toBeVisible();
+    await expect(page.getByText("Ready", { exact: true })).toHaveCount(0);
+    // Remove key asks first; Cancel keeps everything
+    await page.getByRole("button", { name: "Remove key" }).click();
+    const sure = page.getByRole("alertdialog");
+    await expect(sure.getByText("Remove the AI key?")).toBeVisible();
+    await sure.getByRole("button", { name: "Cancel" }).click();
+    expect(removed).toEqual([]);
+    await page.getByRole("button", { name: "Remove key" }).click();
+    await sure.getByRole("button", { name: "Remove key" }).click();
+    await expect(page.getByText("Removed. Clips are picked by loudness until you add a key again.")).toBeVisible();
+    expect(removed).toEqual(["DELETE"]);
+    await expect(page.getByText("Not set up", { exact: true }).last()).toBeVisible();
+    await expect(page.getByRole("button", { name: "Remove key" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Test again" })).toHaveCount(0);
+  });
+});
+
+test.describe("on a phone", () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+  test("[APP-SET-26] the open section's link is scrolled into view", async ({ page, admin }) => {
+    void admin;
+    await openApp(page, "/app/settings/storage", "Settings");
+    const sections = page.getByRole("navigation", { name: "Settings sections" });
+    await expect(sections.getByRole("link", { name: /^Storage/ })).toBeInViewport({ ratio: 1 });
+    await sections.getByRole("link", { name: /^AI/ }).click();
+    await expect(sections.getByRole("link", { name: /^AI/ })).toBeInViewport({ ratio: 1 });
+  });
+});
+
 test.describe("profile and security", () => {
   test.skip(({ mode }) => mode === "local", "there is no profile or password with sign-in off");
 
