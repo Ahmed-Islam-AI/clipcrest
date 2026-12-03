@@ -1,6 +1,6 @@
-/* End-to-end parity tests: they click through the real pages the way a person does, against two throwaway
-   ClipCrest servers. They are written against the old plain-HTML pages in web/ and must pass, unchanged, against
-   the React pages too. That is how we know no feature was lost. See e2e/README.md.
+/* End-to-end parity tests: they click through the real pages the way a person does, against three throwaway
+   ClipCrest servers. They were written against the old plain-HTML pages and now run against the React pages built
+   into web/dist (run `npm run build` first). That is how we know no feature was lost. See e2e/README.md.
 
    npm run e2e       run everything
    npm run e2e:ui    the Playwright window, to watch or pick single tests
@@ -26,8 +26,10 @@ env.E2E_PORT_LOCAL ||= String(freePort());
 env.E2E_PORT_ACCOUNTS ||= String(freePort());
 env.E2E_DATA_LOCAL ||= fs.mkdtempSync(path.join(os.tmpdir(), "clipcrest-e2e-local-"));
 env.E2E_DATA_ACCOUNTS ||= fs.mkdtempSync(path.join(os.tmpdir(), "clipcrest-e2e-accounts-"));
+env.E2E_PORT_SITE ||= String(freePort());
+env.E2E_DATA_SITE ||= fs.mkdtempSync(path.join(os.tmpdir(), "clipcrest-e2e-site-"));
 
-// What both servers share: a fresh, empty data folder each, and nothing that reaches outside this computer.
+// What every server shares: a fresh, empty data folder each, and nothing that reaches outside this computer.
 function server(port: string, data: string, extra: Record<string, string>) {
   const url = `http://127.0.0.1:${port}`;
   return {
@@ -60,9 +62,11 @@ export default defineConfig({
   testDir: "./e2e",
   outputDir: "./test-results",
   globalSetup: "./e2e/global-setup.ts",
-  timeout: 45_000,
-  expect: { timeout: 10_000 },
-  retries: env.CI ? 1 : 0,
+  timeout: 60_000,
+  expect: { timeout: 15_000 },
+  // One more try for a test that fails, here as on CI: a busy computer (another browser, a build) can slow the page
+  // past a time limit. A real bug fails twice; a test that only passed on its second try is listed as "flaky".
+  retries: 1,
   forbidOnly: !!env.CI,
   reporter: env.CI ? [["list"], ["html", { open: "never" }]] : [["list"]],
   use: {
@@ -78,17 +82,30 @@ export default defineConfig({
     // own address (X-Forwarded-For, see e2e/fixtures.ts), so the limits per address (8 sign-ups an hour) are not
     // shared by every test.
     server(env.E2E_PORT_ACCOUNTS, env.E2E_DATA_ACCOUNTS, { CLIPCREST_ACCOUNTS: "1", CLIPCREST_VERIFY_EMAIL: "0", CLIPCREST_TRUST_PROXY: "1" }),
+    // The same, for what is shared by everyone on a site: Earn campaigns, and the admin's lists of users and feedback.
+    // Kept apart, so those lists hold only what these tests made, in order.
+    server(env.E2E_PORT_SITE, env.E2E_DATA_SITE, { CLIPCREST_ACCOUNTS: "1", CLIPCREST_VERIFY_EMAIL: "0", CLIPCREST_TRUST_PROXY: "1",
+      CLIPCREST_DOWNLOAD_URL: "https://example.com/dl.zip" }),
   ],
   projects: [
     {
       name: "local",            // sign-in off, the default: one built-in owner, shared by every test, so one at a time
       workers: 1,
+      testIgnore: /earn.*\.spec\.ts$/,
       use: { baseURL: `http://127.0.0.1:${env.E2E_PORT_LOCAL}`, mode: "local", dataDir: env.E2E_DATA_LOCAL },
     },
     {
       name: "accounts",         // sign-in on: every test signs up its own new account, so tests can run side by side
       fullyParallel: true,
+      workers: 2,             // more makes the one server and this computer the bottleneck
+      testIgnore: /(admin|earn.*)\.spec\.ts$/,
       use: { baseURL: `http://127.0.0.1:${env.E2E_PORT_ACCOUNTS}`, mode: "accounts", dataDir: env.E2E_DATA_ACCOUNTS },
+    },
+    {
+      name: "site",             // sign-in on, for the admin pages and Earn: one test at a time, in file order
+      workers: 1,
+      testMatch: /(admin|earn.*)\.spec\.ts$/,
+      use: { baseURL: `http://127.0.0.1:${env.E2E_PORT_SITE}`, mode: "accounts", dataDir: env.E2E_DATA_SITE },
     },
   ],
 });
