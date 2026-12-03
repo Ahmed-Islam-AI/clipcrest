@@ -60,7 +60,7 @@ npm run build
 
 Run both suites before and after your change.
 
-**Python tests** (29 suites). They start a throwaway ClipCrest on a spare port with an empty data folder. No AI
+**Python tests** (31 suites). They start a throwaway ClipCrest on a spare port with an empty data folder. No AI
 key is needed, but `ffmpeg` must be installed.
 
 ```
