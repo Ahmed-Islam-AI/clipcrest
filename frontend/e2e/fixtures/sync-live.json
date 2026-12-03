@@ -1,0 +1,24 @@
+{
+  "v": "fixture.1.0",
+  "unread": 0,
+  "accounts": [],
+  "creators": [
+    {
+      "id": "c_livestar", "name": "Live Star", "channel": "https://www.twitch.tv/livestar",
+      "channels": {"twitch": "https://www.twitch.tv/livestar", "kick": "https://kick.com/livestar"},
+      "style": "bounce", "layout": "blur", "captions": true, "min_len": 15, "max_len": 60, "max_clips": 6, "min_score": 80,
+      "auto_watch": true, "buffer_min": 20, "live_per_hour": 4, "ai_every_min": 3, "ai_only_on_spike": true, "auto_jump_pct": 60,
+      "plan": "free", "decide_mode": "both", "must_clip_min": 0, "min_gap_min": 2, "game": "", "trigger_words": "clip that, clip it",
+      "autopost": false, "accounts": [], "post_min_score": 75, "post_gap_min": 45, "daily_cap": 6, "privacy": "public",
+      "post_footer": "", "rate_per_1k": 0.0, "live_job": null, "log": [],
+      "profile": {"channel": "https://www.twitch.tv/livestar", "name": "LiveStar", "followers": "48.2K followers", "pic": false, "at": 1795500000},
+      "profiles": {
+        "twitch": {"channel": "https://www.twitch.tv/livestar", "name": "LiveStar", "followers": "48.2K followers", "pic": false, "at": 1795500000,
+                   "live": true, "live_at": 1795500000, "viewers": 1234, "title": "GTA 6 launch night", "embed": "livestar", "started": 1795490000},
+        "kick": {"channel": "https://kick.com/livestar", "name": "livestar", "followers": "9K followers", "pic": false, "at": 1795500000,
+                 "live": true, "live_at": 1795500000, "viewers": 321, "title": "Kick side stream", "embed": "livestar", "started": 1795495000}
+      }
+    }
+  ],
+  "jobs": []
+}

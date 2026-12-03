@@ -1,0 +1,4 @@
+[
+  {"id": "acc_yt", "platform": "youtube", "label": "YouTube", "name": "My Channel", "detail": "1.2K subscribers"},
+  {"id": "acc_ig", "platform": "instagram", "label": "Instagram", "name": "@me.reels", "detail": "Creator account"}
+]

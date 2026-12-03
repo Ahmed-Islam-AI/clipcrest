@@ -1,0 +1,67 @@
+{
+  "v": "fixture.2.0",
+  "unread": 0,
+  "accounts": [
+    {"id": "acc_yt", "platform": "youtube", "label": "YouTube", "name": "My Channel", "detail": "1.2K subscribers"},
+    {"id": "acc_tt", "platform": "tiktok", "label": "TikTok", "name": "@me.clips", "detail": ""}
+  ],
+  "creators": [],
+  "jobs": [
+    {
+      "id": "20261124-100000-done000001", "kind": "video", "creator": null, "created": 1795480000, "status": "done", "stage": "Done",
+      "progress": 1.0, "title": "Finished stream", "uploader": "Streamer", "duration": 3725, "took": 95, "thumb": true,
+      "source": {"type": "url", "url": "https://www.youtube.com/watch?v=aaaaaaaaaaa", "name": ""},
+      "options": {"max_clips": 6, "min_len": 15, "max_len": 60, "captions": true, "style": "bounce", "layout": "blur", "quality": 720},
+      "error": null, "ai": {"tokens": 4200, "note": "The AI was unavailable, so clips were picked by loudness only.", "used": false}, "step_secs": 0,
+      "clips": [
+        {"id": "c1", "status": "done", "score": 85, "judges": {"words": 85, "reaction": 70}, "reason": "Big reaction and clear words",
+         "hook": "He did WHAT", "title": "Insane play", "description": "Watch till the end", "hashtags": ["gta6", "clips"],
+         "start": 10, "end": 42.5, "cover": "c1.jpg", "file": "c1.mp4", "version": 1, "style": "bounce", "layout": "blur", "captions": true,
+         "posts": {
+           "acc_yt": {"status": "posted", "account_name": "My Channel", "url": "https://youtube.com/shorts/abcdefghijk", "due_at": 1795480500},
+           "acc_tt": {"status": "failed", "account_name": "@me.clips", "error": "TikTok said the token expired", "due_at": 1795480600}
+         }},
+        {"id": "c2", "status": "done", "score": 65, "reason": "", "hook": "", "title": "The second one", "description": "", "hashtags": [],
+         "start": 100, "end": 120, "cover": "c2.jpg", "file": "c2.mp4", "version": 1, "style": "hype", "layout": "zoom", "captions": true,
+         "posts": {"acc_yt": {"status": "scheduled", "account_name": "My Channel", "due_at": 1795600000},
+                   "acc_tt": {"status": "cancelled", "account_name": "@me.clips", "due_at": 1795600000}}},
+        {"id": "c3", "status": "done", "score": 0, "reason": "", "hook": "By hand", "title": "Clipped by me", "description": "", "hashtags": [],
+         "start": 200, "end": 230, "cover": "c3.jpg", "file": "c3.mp4", "version": 2, "style": "clean", "layout": "crop", "captions": false, "posts": {}},
+        {"id": "c4", "status": "rendering", "score": 70, "hook": "Almost there", "title": "Being made", "description": "", "hashtags": [],
+         "start": 300, "end": 330, "version": 0, "posts": {}},
+        {"id": "c5", "status": "queued", "score": 61, "hook": "Next up", "title": "Waiting", "description": "", "hashtags": [],
+         "start": 400, "end": 420, "version": 0, "posts": {}},
+        {"id": "c6", "status": "error", "score": 50, "hook": "Broken", "title": "Failed clip", "description": "", "hashtags": [],
+         "start": 500, "end": 520, "version": 0, "error": "ffmpeg stopped early", "posts": {}}
+      ]
+    },
+    {
+      "id": "20261124-110000-running004", "kind": "video", "creator": null, "created": 1795483600, "status": "running", "stage": "Making the clips",
+      "progress": 0.92, "title": "Clipping now", "uploader": "", "duration": 600, "step": 4, "step_took": [12, 40, 8], "step_secs": 15,
+      "fetching": "12 of 80 MB", "thumb": false, "source": {"type": "url", "url": "https://www.youtube.com/watch?v=bbbbbbbbbbb", "name": ""},
+      "options": {}, "error": null, "ai": {"tokens": 0, "note": "", "used": false},
+      "clips": [
+        {"id": "r1", "status": "done", "score": 90, "hook": "One", "title": "One", "description": "", "hashtags": [], "start": 0, "end": 20, "cover": "r1.jpg", "file": "r1.mp4", "version": 1, "posts": {}},
+        {"id": "r2", "status": "rendering", "score": 80, "hook": "Two", "title": "Two", "description": "", "hashtags": [], "start": 30, "end": 50, "version": 0, "posts": {}},
+        {"id": "r3", "status": "error", "score": 70, "hook": "Three", "title": "Three", "description": "", "hashtags": [], "start": 60, "end": 80, "version": 0, "error": "x", "posts": {}}
+      ]
+    },
+    {
+      "id": "20261124-120000-running002", "kind": "video", "creator": null, "created": 1795487200, "status": "running", "stage": "Writing the transcript",
+      "progress": 0.3, "title": "", "uploader": "", "duration": 0, "step": 2, "step_took": [7], "step_secs": 75, "fetching": "",
+      "source": {"type": "file", "name": "my-upload.mp4"}, "options": {}, "error": null, "ai": {"tokens": 0, "note": "", "used": false}, "clips": []
+    },
+    {
+      "id": "20261124-130000-queued0001", "kind": "video", "creator": null, "created": 1795490800, "status": "queued",
+      "stage": "Waiting in line: 2 videos ahead of yours", "progress": 0, "title": "Queued video", "uploader": "", "duration": 0, "step_secs": 0,
+      "source": {"type": "url", "url": "https://www.youtube.com/watch?v=ccccccccccc", "name": ""}, "options": {}, "error": null,
+      "ai": {"tokens": 0, "note": "", "used": false}, "clips": []
+    },
+    {
+      "id": "20261124-140000-empty00001", "kind": "video", "creator": null, "created": 1795494400, "status": "done",
+      "stage": "Done, but nothing clip-worthy was found", "progress": 1, "title": "Quiet video", "uploader": "", "duration": 90, "took": 20,
+      "source": {"type": "url", "url": "https://www.youtube.com/watch?v=ddddddddddd", "name": ""}, "options": {}, "error": null,
+      "ai": {"tokens": 0, "note": "", "used": false}, "clips": [], "step_secs": 0
+    }
+  ]
+}

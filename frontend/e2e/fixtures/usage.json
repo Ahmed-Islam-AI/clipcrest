@@ -1,0 +1,11 @@
+{
+  "ready": true, "provider": "Gemini", "model": "gemini-2.5-flash",
+  "today_calls": 12, "today_tokens": 34567, "calls_total": 340, "tokens_total": 1234567,
+  "daily": [],
+  "by_purpose": [["Finding clips", 900000, 200], ["Live judging", 300000, 130], ["Titles and hooks", 34567, 10]],
+  "by_creator": [["Live Star", 500000, 100], ["None", 734567, 240]],
+  "recent": [
+    {"t": 1795500000, "purpose": "Finding clips", "creator_name": null, "where": "Finished stream", "tokens": 4200},
+    {"t": 1795490000, "purpose": "Live judging", "creator_name": "Live Star", "where": "GTA 6 launch night", "tokens": 812}
+  ]
+}
