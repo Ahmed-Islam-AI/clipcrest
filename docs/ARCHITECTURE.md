@@ -98,6 +98,30 @@ More than one video runs at a time only while the machine has room (`CLIPCREST_J
 Clips are rendered in a short temporary folder and then moved into place (`render.render_clip`), because ffmpeg's
 caption step cannot open paths longer than 260 characters on Windows.
 
+### The clip editor
+
+The editor page (`frontend/src/app/features/editor/`) changes where a clip starts and ends, or makes a new clip, while
+the original video plays. Its server side is the "clip editor" section of `studio/jobs.py` and the routes listed in
+`docs/FEATURES.md` (section 5).
+
+- **What it plays.** The whole video when it is on disk (uploads, and links under 40 minutes). Otherwise, the clip's
+  own piece with 8 seconds on each side. Files a browser cannot play get a small H.264 preview copy, made once in the
+  job's `edit/` folder.
+- **Going past the piece.** For a long video from a link, "Load this part" (or saving) downloads exactly the
+  stretch that is needed. Live recordings can only move within their saved piece.
+- **Captions for new ground.** `job["heard"]` records which parts were transcribed. Any part of a clip outside it is
+  transcribed with the local model before rendering, and added to `words.json`.
+- **New clips.** These get the next unused number (`job["last_clip"]`). When an AI is set up and no text was typed,
+  `brain.describe()` writes the hook and title while the clip is made.
+- **Following the speaker.** `studio/speakers.py` finds the faces (OpenCV's YuNet, 4 pictures a second), tells the
+  voices apart (a voice print of every 1.5 seconds of sound, from a sherpa-onnx voice model, grouped into people) and
+  matches each voice to the face whose mouth moves while it is heard. It also finds the camera changes (a jump in a tiny grey copy of every frame). It gives picture positions that
+  cut to whoever talks, and the Split screen shots: two boxes in two-person shots, the whole-screen picture in
+  close-ups, switching exactly at the camera changes (`render.shot_exprs`). It runs
+  by itself the first time a Fill screen or Split screen clip of a wide video is made (`jobs._follow_speakers`), and
+  for Follow the speaker in the editor (`jobs.speakers_in`, in the background). Its two models (about 30 MB)
+  download into the models folder on first use. Whatever goes wrong, the clip is made centred.
+
 ### Live clipping
 
 `studio/live.py` records a live stream into a rolling buffer of short pieces, transcribes as it goes, and reads the
