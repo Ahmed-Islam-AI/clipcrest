@@ -23,6 +23,8 @@ export type VClip = {
   reason?: string
   hook?: string
   title?: string
+  hooks?: string[] // the AI's ideas for the hook, its first choice first; fewer than 2: no choice
+  titles?: string[]
   description?: string
   hashtags?: string[]
   captions?: boolean
@@ -30,6 +32,24 @@ export type VClip = {
   layout?: string
   posts?: Record<string, Post>
   error?: string | null
+  /** Set by the clip editor's "Load this part": a new piece of the video is being downloaded for this clip. */
+  fetching?: boolean
+  fetch_error?: string | null
+  /** The AI's own start and end, kept for the editor's "Reset to AI suggestion". */
+  ai_start?: number
+  ai_end?: number
+  facecam?: number[] | null
+  /** Set in the clip editor: parts cut out of the middle, where the picture sits over time, and caption changes. */
+  cuts?: [number, number][]
+  frame?: { t: number; x: number }[]
+  caption_edits?: Record<string, { w?: string; hide?: boolean; hl?: boolean }>
+  /** Split screen: the two people, as boxes in fractions of the picture (the first goes on top); null: not found yet. */
+  split?: { x: number; y: number; w: number; h: number }[] | null
+  /** Split screen, shot by shot on the video's clock: two boxes in two-person shots, null in close-ups (there the
+      picture follows `frame`, as in Fill screen). */
+  split_shots?: { t0: number; t1: number; boxes: { x: number; y: number; w: number; h: number }[] | null }[]
+  /** The speakers have been looked for once, when the clip was first made. */
+  tracked?: boolean
 }
 
 /** A recording's numbers, sent while it is live (studio/live.py). */
@@ -67,6 +87,7 @@ export type VJob = {
   took?: number
   error?: string | null
   ai?: { note?: string }
+  options?: { captions?: boolean; style?: string; layout?: string }
   live?: LiveData
 }
 
