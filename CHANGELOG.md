@@ -61,6 +61,8 @@ editor was added, and many bugs were fixed. The work is described phase by phase
 
 ### Changed
 
+- The clip dialog is laid out again: the video fills its column at full height, the settings are in two tabs (Edit and
+  Post), and a bar along the bottom keeps the main buttons in view, so Post now is never cut off.
 - A clip can be up to 10 minutes long (was 3). Over 3 minutes, YouTube posts it as a normal video, not a Short.
 - Highlighted caption words now stand out in every style. In Bounce they are green and in Clean aqua; before, they
   were drawn white like every other word, so only Hype showed them.
