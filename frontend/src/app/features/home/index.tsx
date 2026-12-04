@@ -23,7 +23,7 @@ type Row = {
   posted_today: number; posted_total: number; queued: number; failed: number; views: number; earnings: number
 }
 type QPost = { id: string; status: string; title: string; url?: string; error?: string; creator_name?: string; account_name: string; views?: number | null; due_at: number }
-type Overview = { paused: boolean; recording: number; creators: Row[]; posts: QPost[]; daily: { day: string; clips: number; posted: number; views: number }[] }
+type Overview = { paused: boolean; recording: number; failed?: number; creators: Row[]; posts: QPost[]; daily: { day: string; clips: number; posted: number; views: number }[] }
 
 export default function Home() {
   const o = useOverview<Overview>()
@@ -64,7 +64,10 @@ function Dashboard({ o, reload }: { o: Overview; reload: () => Promise<unknown> 
   const navigate = useNavigate()
   const sum = (k: keyof Row) => o.creators.reduce((a, r) => a + Number(r[k] || 0), 0)
   const d14 = (k: "clips" | "posted") => (o.daily || []).reduce((a, d) => a + d[k], 0)
-  const failed = sum("failed")
+  // The tiles count everything, also clips and posts that belong to no creator (the per-creator rows leave those out)
+  const today = o.daily?.at(-1)
+  const failed = o.failed ?? sum("failed")
+  const waiting = o.posts.filter((p) => p.status === "scheduled" || p.status === "posting").length
   const act = (fn: () => Promise<unknown>) =>
     attempt(async () => {
       await fn()
@@ -86,9 +89,9 @@ function Dashboard({ o, reload }: { o: Overview; reload: () => Promise<unknown> 
     <>
       <div data-tour="tiles" className="grid grid-cols-4 gap-4 max-[900px]:grid-cols-2 max-[560px]:gap-2.5">
         <Tile icon={<RadioIcon />} value={o.recording}>Recording now</Tile>
-        <Tile icon={<ScissorsIcon />} value={sum("clips_today")}>Clips today</Tile>
-        <Tile icon={<SendIcon />} value={sum("posted_today")}>Posted today</Tile>
-        <Tile icon={failed ? <TriangleAlertIcon /> : <ClockIcon />} value={sum("queued")}>
+        <Tile icon={<ScissorsIcon />} value={today?.clips ?? 0}>Clips today</Tile>
+        <Tile icon={<SendIcon />} value={today?.posted ?? 0}>Posted today</Tile>
+        <Tile icon={failed ? <TriangleAlertIcon /> : <ClockIcon />} value={waiting}>
           Waiting to post{failed ? <> · <span className="text-bad">{failed} failed</span></> : ""}
         </Tile>
       </div>
