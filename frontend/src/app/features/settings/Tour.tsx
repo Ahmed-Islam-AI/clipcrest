@@ -62,7 +62,9 @@ export default function Tour() {
   const due = !!useStatus()?.tour
   // APP-TOUR-01: the first time someone opens the app, half a second after load, unless a dialog is already open.
   useEffect(() => {
-    if (!due || autoStarted) return
+    // Not over the clip editor: the tour starts on Home, and leaving the editor would lose the person's edits.
+    // It starts by itself on their next visit to any other page.
+    if (!due || autoStarted || /^\/app\/editor(\/|$)/.test(location.pathname)) return
     autoStarted = true
     setTimeout(() => {
       if (!tour.get() && !document.querySelector('[role="dialog"], [role="alertdialog"]')) tour.open()
