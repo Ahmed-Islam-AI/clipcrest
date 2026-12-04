@@ -1,10 +1,12 @@
 import { useEffect, useState, type ReactNode } from "react"
+import { useNavigate } from "react-router"
 import { cn } from "cn"
-import { CheckIcon, DownloadIcon, FilmIcon, Link2Icon, Trash2Icon } from "lucide-react"
+import { CheckIcon, DownloadIcon, FilmIcon, Link2Icon, PlusIcon, Trash2Icon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Progress } from "@/components/ui/progress"
 import { send } from "@/app/api"
 import { ask } from "@/app/confirm"
+import { paths } from "@/app/paths"
 import { refreshSync, useCreators, useSyncData } from "@/app/sync"
 import { openFeedback, toast } from "@/app/toast"
 import { ClipGrid, IconButton } from "./ClipCard"
@@ -51,6 +53,7 @@ export function JobList({ creatorId }: { creatorId?: string }) {
 /** One video: its header, progress or result, and its clips (APP-VID-04..17). */
 export function JobCard({ job: j, showCreator }: { job: VJob; showCreator?: boolean }) {
   const creators = useCreators()
+  const navigate = useNavigate()
   const picked = useSelection().has("j:" + j.id)
   const busy = busyJob(j)
   const name = j.title || j.source?.name || ""
@@ -75,6 +78,11 @@ export function JobCard({ job: j, showCreator }: { job: VJob; showCreator?: bool
         </div>
         {!busy && (
           <div className="flex shrink-0 items-center gap-0.5">
+            {j.status === "done" && j.kind !== "live" && (
+              <Button type="button" size="sm" variant="ghost" onClick={() => navigate(paths.editor(j.id), { state: { back: true } })} title="Make a clip from any part of this video">
+                <PlusIcon />New clip
+              </Button>
+            )}
             {done.length > 0 && (
               <IconButton label="Download all clips of this video" onClick={() => zipDownload(done.map((c) => j.id + "." + c.id))}><DownloadIcon /></IconButton>
             )}
