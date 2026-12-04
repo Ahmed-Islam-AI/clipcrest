@@ -1,11 +1,12 @@
 import { useRef, useState } from "react"
 import { useQuery } from "@tanstack/react-query"
 import { Link } from "react-router"
-import { CheckIcon } from "lucide-react"
+import { CheckIcon, CircleAlertIcon } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { api, send } from "../../api"
+import { ask } from "../../confirm"
 import { fmtK } from "../../creator"
 import { paths } from "../../paths"
 import { refreshStatus, useStatus } from "../../sync"
@@ -24,6 +25,8 @@ type AiConf = {
   key_hint: string
   ready: boolean
   label: string
+  saved_here: boolean // saved from this page (not only in .env), so it can be removed here
+  problem: string // why the last test or AI call failed, "" when it answered
   providers: Provider[]
 }
 
@@ -102,13 +105,28 @@ function AiForm({ k, reload }: { k: AiConf; reload: () => Promise<void> }) {
       else toast(`Saved, but the test failed. ${why}`, "bad")
     })
 
+  // Back to loudness-only picks without deleting ai.json by hand.
+  const remove = () =>
+    save.run(async () => {
+      if (!(await ask("Remove the AI key?", "The saved service, model and key are removed from this server. Clips are picked by loudness until you add a key again.", "Remove key", true))) return
+      const now = await send<AiConf>("/api/ai", undefined, "DELETE")
+      await refreshStatus()
+      await reload()
+      toast(now.ready ? "Removed. The AI set up in the .env file is used now." : "Removed. Clips are picked by loudness until you add a key again.", "ok")
+    })
+
   return (
     <Sec
       title="AI"
       help="ClipCrest uses an AI model to pick the moments worth clipping and to write hooks, titles and captions. Use your own key from any of these services. You pay that service directly. Without a key, clips are picked by loudness."
     >
       <div className="mb-5 flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-[13px] text-dim">
-        {k.ready ? (
+        {k.ready && k.problem ? (
+          <>
+            <Badge variant="bad"><CircleAlertIcon />Not working</Badge>
+            <span>{k.problem}</span>
+          </>
+        ) : k.ready ? (
           <>
             <Badge variant="ok"><CheckIcon />Ready</Badge>
             <span>{k.label} · {k.models[0] || ""}</span>
@@ -193,6 +211,7 @@ function AiForm({ k, reload }: { k: AiConf; reload: () => Promise<void> }) {
       <div className="mt-5 flex flex-wrap gap-2">
         <Button variant="primary" onClick={() => saveAndTest(true)} disabled={save.busy}>Save and test</Button>
         {k.ready && <Button onClick={() => saveAndTest(false)} disabled={save.busy}>Test again</Button>}
+        {k.saved_here && <Button variant="danger" onClick={remove} disabled={save.busy}>Remove key</Button>}
       </div>
     </Sec>
   )
