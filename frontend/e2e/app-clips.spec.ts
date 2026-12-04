@@ -107,7 +107,7 @@ test("[APP-CLIP-01, APP-CLIP-02, APP-CLIP-03, APP-CLIP-04, APP-CLIP-05, APP-CLIP
   const render = await fakeWrite(page, "POST", /\/render$/);
   const posts = await fakeWrite(page, "POST", /^\/api\/posts$/);
   await page.getByRole("button", { name: "Open clip: Insane play" }).click();
-  const d = page.getByRole("dialog").filter({ has: page.getByRole("heading", { name: "On the video" }) });
+  const d = page.getByRole("dialog").filter({ has: page.getByRole("tab", { name: "Edit" }) });
   await expect(d).toBeVisible();
   await expect(d.getByText("Words 85 · Reaction 70")).toBeVisible();
   await expect(d.getByText("Big reaction and clear words")).toBeVisible();
@@ -127,6 +127,9 @@ test("[APP-CLIP-01, APP-CLIP-02, APP-CLIP-03, APP-CLIP-04, APP-CLIP-05, APP-CLIP
   expect(render[0].body).toEqual({ hook: "New hook", captions: true, style: "bounce", layout: "blur", start: 10, end: 42.5, title: "Insane play", description: "Watch till the end" });
   await expect(d.getByLabel("Big text")).toHaveValue("New hook");     // a refresh keeps what was typed
 
+  // posting is on the Post tab; Save and re-make is only shown on the Edit tab
+  await d.getByRole("tab", { name: "Post" }).click();
+  await expect(d.getByRole("button", { name: "Save and re-make clip" })).toHaveCount(0);
   await expect(d.getByRole("link", { name: "My Channel · posted" })).toBeVisible();
   await d.getByRole("button", { name: "Post now" }).click();
   await expect(page.getByText("Tick at least one account first.")).toBeVisible();
@@ -142,7 +145,7 @@ test("[APP-CLIP-01, APP-CLIP-02, APP-CLIP-03, APP-CLIP-04, APP-CLIP-05, APP-CLIP
   expect(posts[1].body.now).toBe(false);
   await expect(d.getByRole("link", { name: "Download" })).toHaveAttribute("href", `/media/${JOB}/c1.mp4?download=1`);
   await expect(d.getByRole("button", { name: "Copy post text" })).toBeVisible();
-  await expect(d.getByRole("button", { name: "Send to a campaign" })).toHaveCount(mode === "accounts" ? 1 : 0);
+  await expect(d.getByRole("button", { name: "Send to a paid campaign" })).toHaveCount(mode === "accounts" ? 1 : 0);
   // three ways to close
   await d.getByRole("button", { name: "Close" }).click();
   await expect(d).toBeHidden();
@@ -163,7 +166,7 @@ test("[APP-CLIP-03, APP-CLIP-10] the AI's other ideas for the big text and the t
   await openApp(page, "/app/videos", "All videos");
   const render = await fakeWrite(page, "POST", /\/render$/);
   await page.getByRole("button", { name: "Open clip: Insane play" }).click();
-  const d = page.getByRole("dialog").filter({ has: page.getByRole("heading", { name: "On the video" }) });
+  const d = page.getByRole("dialog").filter({ has: page.getByRole("tab", { name: "Edit" }) });
   const hooks = d.getByRole("group", { name: "Big text ideas" });
   await expect(hooks.getByRole("button")).toHaveText(["He did WHAT", "NO WAY", "THE LAST SECOND"]);
   await expect(hooks.getByRole("button", { name: "He did WHAT" })).toHaveAttribute("aria-pressed", "true");   // the one in use
@@ -190,6 +193,7 @@ test("[APP-CLIP-02, APP-CLIP-07, APP-VID-13] a clip that failed, and posting wit
   await page.reload();
   await expect(title(page)).toHaveText("All videos");
   await page.getByRole("button", { name: "Open clip: Failed clip" }).click();
+  await page.getByRole("dialog").getByRole("tab", { name: "Post" }).click();
   await expect(page.getByText("ffmpeg stopped early")).toBeVisible();
   await expect(page.getByText("No accounts connected yet. Connect one in Settings.")).toBeVisible();
   await expect(page.getByRole("dialog").getByRole("link", { name: "Download" })).toHaveCount(0);
