@@ -13,6 +13,7 @@ import { refreshSync, useCreators, useStatus } from "@/app/sync"
 import { toast } from "@/app/toast"
 import type { Creator } from "@/app/types"
 import { attach, batchMax, batchUsed, enterLink, makeClips, onLink, redraw, remove, starters, useDraft, type Draft, type JobOptions } from "./drafts"
+import { CAPTION_LOOK, LAYOUT_SHORT } from "./looks"
 import { fmt, fmtSize } from "./model"
 import { Picker } from "./Picker"
 
@@ -286,8 +287,6 @@ function Box({ draftKey: key, hero, creator }: { draftKey: string; hero?: boolea
   )
 }
 
-const LAYOUT_SHORT: Record<string, string> = { blur: "Blurred fill", zoom: "Zoomed in", crop: "Fill screen", gameplay: "Gameplay + facecam" }
-
 function Chip({ className, ...props }: ComponentProps<"button">) {
   return (
     <button
@@ -345,16 +344,6 @@ function Minutes({ label, aria, placeholder, value, onChange, bg }: { label: str
   )
 }
 
-/**
- * How each caption style really looks (Q-03), taken from studio/render.py STYLES. The renderer writes colours as
- * ASS &HBBGGRR, so its "00F0FF" is RGB #FFF000. These are the clips' own colours, not the app palette.
- */
-const CAPTION_LOOK: Record<string, { font: string; hl: string; upper: boolean }> = {
-  bounce: { font: "font-poppins font-extrabold", hl: "#FFF000", upper: true }, // Poppins ExtraBold, active 00F0FF
-  hype: { font: "font-anton", hl: "#FF3C3C", upper: true }, //                    Anton, active 3C3CFF
-  clean: { font: "font-poppins font-extrabold", hl: "#FFD76B", upper: false }, // Poppins ExtraBold, active 6BD7FF
-}
-
 /** "CLIP THIS" in the style's font, with the spoken word lit up, white with a black outline as in the clip. */
 export function CaptionPreview({ style }: { style: string }) {
   const s = CAPTION_LOOK[style] ?? { font: "font-bold", hl: "var(--brand)", upper: true }
@@ -370,13 +359,21 @@ export function LayoutPreview({ layout }: { layout: string }) {
   return (
     <span aria-hidden className="grid h-[54px] place-items-center rounded-md bg-frame">
       <span className="relative h-12 w-7 overflow-hidden rounded bg-frame-3">
-        {layout !== "crop" && layout !== "gameplay" && <span className="absolute inset-0 bg-[linear-gradient(160deg,var(--brand-deep),var(--frame-2))] opacity-75 blur-[3px]" />}
-        <span
-          className={cn(
-            "absolute bg-[linear-gradient(135deg,var(--brand),var(--brand-hi))]",
-            layout === "crop" || layout === "gameplay" ? "inset-0" : layout === "zoom" ? "inset-x-[-6px] top-1/2 h-6 -translate-y-1/2" : "inset-x-0 top-1/2 h-4 -translate-y-1/2",
-          )}
-        />
+        {layout !== "crop" && layout !== "gameplay" && layout !== "split" && <span className="absolute inset-0 bg-[linear-gradient(160deg,var(--brand-deep),var(--frame-2))] opacity-75 blur-[3px]" />}
+        {layout === "split" ? (
+          // two people, one above the other
+          <>
+            <span className="absolute inset-x-0 top-0 h-[calc(50%-1px)] bg-[linear-gradient(135deg,var(--brand),var(--brand-hi))]" />
+            <span className="absolute inset-x-0 bottom-0 h-[calc(50%-1px)] bg-[linear-gradient(135deg,var(--brand-hi),var(--brand))]" />
+          </>
+        ) : (
+          <span
+            className={cn(
+              "absolute bg-[linear-gradient(135deg,var(--brand),var(--brand-hi))]",
+              layout === "crop" || layout === "gameplay" ? "inset-0" : layout === "zoom" ? "inset-x-[-6px] top-1/2 h-6 -translate-y-1/2" : "inset-x-0 top-1/2 h-4 -translate-y-1/2",
+            )}
+          />
+        )}
         {layout === "gameplay" && <span className="absolute top-1 right-1 size-2.5 rounded-[2px] border border-frame bg-brand-soft" />}
       </span>
     </span>
