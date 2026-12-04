@@ -244,7 +244,7 @@ test("[APP-EDIT-08, APP-CLIP-03] the clip dialog opens the editor, and Back goes
   await mockEditor(page);
   await openApp(page, "/app/videos", "All videos");
   await page.getByRole("button", { name: "Open clip: Insane play" }).click();
-  const d = page.getByRole("dialog").filter({ has: page.getByRole("heading", { name: "On the video" }) });
+  const d = page.getByRole("dialog").filter({ has: page.getByRole("tab", { name: "Edit" }) });
   await d.getByRole("link", { name: "Change start and end in the editor" }).click();
   await expect(page).toHaveURL(new RegExp(`/app/editor/${JOB}/c1$`));
   await expect(d).toHaveCount(0);
