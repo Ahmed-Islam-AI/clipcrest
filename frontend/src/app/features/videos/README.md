@@ -11,6 +11,7 @@ pieces. Import them from their files:
 | `<JobCard job showCreator? />` | `./JobList` | One finished or running video (header, steps, error, clips). |
 | `<ClipCard job clip />`, `<ClipGrid job reverse? />` | `./ClipCard` | One clip card, or a video's clips as a grid. The clip dialog (player, edit and re-make, post, download, copy, send to Earn) belongs to the card: nothing else to mount. |
 | `<PostPills clip />`, `<SendToCampaign clip wide? />`, `<IconButton label />` | `./ClipCard` | Small parts of the card. |
+| `CAPTION_LOOK`, `LAYOUT_SHORT` | `./looks` | Each caption style's font, colours and size, and the layouts' short names (shared with the clip editor). |
 | `<CaptionPreview style />`, `<LayoutPreview layout />` | `./Composer` | The caption style and layout pictures, matching the real render (Q-03). Useful in a creator's Setup. |
 | `<Empty title>text</Empty>` | `./JobList` | The empty-list box with the logo. |
 | `useVJobs()`, `VJob`, `VClip`, `fmt`, `clock`, `plural`, `selection`, `zipDownload`, `copyPostText`, `deleteClip`, `deleteJob`, `attempt` | `./model` | The synced videos with their fields typed, formatting, the selection store, and the clip actions. |
