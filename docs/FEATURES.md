@@ -680,7 +680,7 @@ creator's Clips tab (L1384-1414). Nothing starts until "Make clips" is pressed.
 ### 8.9 The clip dialog (APP-CLIP)
 
 - [ ] **APP-CLIP-01 Open a clip.** A large dialog with the clip on the left and its settings on the right.
-  - Trigger: `[data-act=openclip][data-j][data-c]` → `openClip()` (L2178, L2358) · Notes: native `<dialog>` `#clipdlg`, modal. Stacks vertically at 900px and below (L762).
+  - Trigger: `[data-act=openclip][data-j][data-c]` → `openClip()` (L2178, L2358) · Notes: native `<dialog>` `#clipdlg`, modal. Stacks vertically at 900px and below (L762). React: the video column is 9:16 at the dialog's full height; the settings are split into two tabs, "Edit" (APP-CLIP-04, 05) and "Post" (APP-CLIP-07), under the score and reason, with a bar along the bottom that stays in view.
 - [ ] **APP-CLIP-02 The clip plays.** A finished clip plays with controls, its cover as the poster; otherwise the error or "Making this clip…" placeholder.
   - Trigger: `drawClipDlg()` (L2182-2185) · API: `GET /media/<job>/<file>?v=<version>` · Notes: `autoplay`, `playsinline`. When the clip's status or version changes (for example after a re-make), only the player is replaced; what the user typed in the form stays (L2212-2213).
 - [ ] **APP-CLIP-03 Score and reason.** A badge with "Words N · Reaction M", or "Score N", or "Clipped by hand", and the AI's reason.
@@ -694,6 +694,7 @@ creator's Clips tab (L1384-1414). Nothing starts until "Make clips" is pressed.
 - [ ] **APP-CLIP-07 Post it.** Pick accounts and post now or add to the queue.
   - Trigger: `input[data-pacc]`, `[data-act=postnow]`, `[data-act=postqueue]` (L2202-2206, L2534-2540) · API: `POST /api/posts {job, clip, accounts, now}` · State: `accounts[]` (`id`, `label`, `name`) · Notes: account boxes read "<label> · <name>". None ticked → "Tick at least one account first.". "Post now" asks "Post now?" "This clip goes to N account(s) straight away." Results: "Posting now" or "Added to the queue". With no accounts: "No accounts connected yet. Connect one in Settings.". The current post pills (APP-VID-16) show above and refresh while open. Server: "Nothing was queued. Pick at least one account this clip has not already gone to." (400), "That clip is not ready" (404).
 - [ ] **APP-CLIP-08 Dialog footer.** "Download" (when done), "Copy post text", "Send to a campaign" (with Earn).
+  - React: a bar that stays in view, with "Download", "Copy post text" and "Send to a paid campaign" as icon buttons on the left, and the open tab's main buttons on the right ("Save and re-make clip" on Edit; "Add to queue" and "Post now" on Post).
   - Trigger: L2207-2210.
 - [ ] **APP-CLIP-10 The AI's ideas.** Under "Big text" and "Title", "AI ideas:" with up to 3 hooks or titles the AI wrote; one click puts one in the field, and the one in use is marked. Nothing shows when the AI wrote only one (older clips, loudness picks).
   - State: `hooks[]`, `titles[]` (the AI's first choice first).
