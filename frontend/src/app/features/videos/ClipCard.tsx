@@ -1,16 +1,20 @@
 import { useState, type ComponentProps, type ReactNode } from "react"
+import { Link, useNavigate } from "react-router"
 import { cn } from "cn"
-import { CircleDollarSignIcon, CopyIcon, DownloadIcon, PlayIcon, ScissorsIcon, SendIcon, Trash2Icon, XIcon } from "lucide-react"
+import { CircleDollarSignIcon, CopyIcon, DownloadIcon, PencilIcon, PlayIcon, ScissorsIcon, SendIcon, Trash2Icon, XIcon } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogTitle } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { send } from "@/app/api"
 import { ask } from "@/app/confirm"
+import { paths } from "@/app/paths"
 import { refreshSync, useAccounts, useStatus } from "@/app/sync"
 import { toast } from "@/app/toast"
-import { attempt, busyClip, clock, copyPostText, deleteClip, fmt, media, selection, useSelection, type VClip, type VJob } from "./model"
+import { Ideas, WhyClip } from "./Ideas"
+import { attempt, busyClip, busyJob, clock, copyPostText, deleteClip, fmt, media, selection, useSelection, type VClip, type VJob } from "./model"
 
 /** An icon-only button with its name as a tooltip. */
 export function IconButton({ label, children, href, className, ...props }: { label: string; children: ReactNode; href?: string } & ComponentProps<"button">) {
@@ -58,7 +62,7 @@ const CAMPAIGN_ASK = "Paste the link to this clip after you posted it (YouTube S
  * one, it asks for the link in the page (Q-13: the old page used the browser's own prompt). Drawn only when this
  * server has Earn.
  */
-export function SendToCampaign({ clip, wide }: { clip: VClip; wide?: boolean }) {
+export function SendToCampaign({ clip }: { clip: VClip }) {
   const base = useStatus()?.earn_url
   const [asking, setAsking] = useState(false)
   const [link, setLink] = useState("")
@@ -75,11 +79,7 @@ export function SendToCampaign({ clip, wide }: { clip: VClip; wide?: boolean }) 
   }
   return (
     <>
-      {wide ? (
-        <Button type="button" onClick={click} title="Posted this clip? Send its link to a paid campaign"><CircleDollarSignIcon />Send to a campaign</Button>
-      ) : (
-        <IconButton label="Send to a paid campaign" onClick={click}><CircleDollarSignIcon /></IconButton>
-      )}
+      <IconButton label="Send to a paid campaign" onClick={click}><CircleDollarSignIcon /></IconButton>
       <Dialog open={asking} onOpenChange={setAsking}>
         <DialogContent>
           <form
@@ -120,11 +120,12 @@ const making = (j: VJob, c: VClip) => (c.status === "rendering" ? "Making this c
 
 /**
  * A clip as a 9:16 card (APP-VID-11..17): the cover opens the clip dialog; the score, length, hook, title, post
- * pills; select, download, copy, send to a campaign, delete and Post. The dialog lives with the card, so it closes
- * by itself when the clip disappears.
+ * pills; select, download, copy, edit in the clip editor, send to a campaign, delete and Post. The dialog lives with
+ * the card, so it closes by itself when the clip disappears.
  */
 export function ClipCard({ job: j, clip: c }: { job: VJob; clip: VClip }) {
   const [open, setOpen] = useState(false)
+  const navigate = useNavigate()
   const picked = useSelection().has(`c:${j.id}:${c.id}`)
   const key = `c:${j.id}:${c.id}`
   const name = c.title || c.hook || ""
@@ -168,6 +169,9 @@ export function ClipCard({ job: j, clip: c }: { job: VJob; clip: VClip }) {
           )}
           {c.status === "done" && <IconButton label="Download" href={media(j, c.file) + "?download=1"}><DownloadIcon /></IconButton>}
           <IconButton label="Copy post text" onClick={() => copyPostText(c)}><CopyIcon /></IconButton>
+          {!busyClip(c) && !busyJob(j) && (
+            <IconButton label="Edit in editor" onClick={() => navigate(paths.editor(j.id, c.id), { state: { back: true } })}><PencilIcon /></IconButton>
+          )}
           <SendToCampaign clip={c} />
           {!busyClip(c) && <IconButton label="Delete this clip" onClick={() => deleteClip(j, c)} className="hover:bg-bad-soft hover:text-bad"><Trash2Icon /></IconButton>}
           {c.status === "done" && <Button type="button" size="sm" onClick={() => setOpen(true)} className="ml-auto"><SendIcon />Post</Button>}
@@ -181,17 +185,21 @@ export function ClipCard({ job: j, clip: c }: { job: VJob; clip: VClip }) {
 const field = "flex flex-col gap-1.5 text-[13px] font-medium text-dim"
 const control = "h-9 w-full min-w-0 rounded-md border border-line-2 bg-background px-3 text-sm text-foreground outline-none transition-colors focus-visible:border-brand-deep focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-50"
 
+const heading = "text-xs font-semibold tracking-wide text-faint uppercase"
+
 /**
- * The clip dialog (APP-CLIP): the clip on the left, its settings on the right. When the clip is re-made only the
- * player is replaced; what was typed in the form stays.
+ * The clip dialog (APP-CLIP): the clip on the left, at full height; on the right why it was picked, then two tabs,
+ * Edit and Post, and a bar along the bottom that always shows the buttons. When the clip is re-made only the player
+ * is replaced; what was typed in the form stays.
  */
 function ClipEditor({ job: j, clip: c }: { job: VJob; clip: VClip }) {
   const status = useStatus()
   const accounts = useAccounts()
   const [f, setF] = useState(() => ({
     hook: c.hook ?? "", captions: c.captions !== false, style: c.style ?? "", layout: c.layout ?? "",
-    start: String(c.start), end: String(c.end), title: c.title ?? "", description: c.description ?? "",
+    title: c.title ?? "", description: c.description ?? "",
   }))
+  const [tab, setTab] = useState("edit")
   const [accs, setAccs] = useState<string[]>([])
   const [busy, setBusy] = useState(false)
   const set = (p: Partial<typeof f>) => setF((x) => ({ ...x, ...p }))
@@ -201,7 +209,12 @@ function ClipEditor({ job: j, clip: c }: { job: VJob; clip: VClip }) {
     await attempt(fn)
     setBusy(false)
   }
-  const badge = c.judges ? `Words ${c.judges.words}${c.judges.reaction ? " · Reaction " + c.judges.reaction : ""}` : c.score ? "Score " + c.score : "Clipped by hand"
+  const remake = () =>
+    run(async () => {
+      await send(path + "/render", { ...f, start: c.start, end: c.end })
+      toast("Re-making the clip…", "ok")
+      await refreshSync()
+    })
   const post = (now: boolean) =>
     run(async () => {
       if (!accs.length) return toast("Tick at least one account first.", "bad")
@@ -211,8 +224,11 @@ function ClipEditor({ job: j, clip: c }: { job: VJob; clip: VClip }) {
       await refreshSync()
     })
 
+  // On a computer the dialog is as tall as the screen allows and the video column is exactly 9:16 of that, so the
+  // video fills it with no empty bands. On a phone everything is one column that scrolls.
+  const tall = "min-[901px]:h-[min(calc(100svh-32px),780px)]"
   return (
-    <DialogContent showCloseButton={false} className="grid max-h-[calc(100svh-32px)] max-w-[calc(100%-2rem)] grid-cols-1 gap-0 overflow-auto p-0 sm:max-w-[790px] min-[901px]:grid-cols-[minmax(240px,340px)_minmax(300px,450px)] min-[901px]:overflow-hidden">
+    <DialogContent showCloseButton={false} className={cn("flex max-h-[calc(100svh-32px)] flex-col gap-0 overflow-auto p-0 sm:max-w-[calc(100%-2rem)] min-[901px]:w-auto min-[901px]:flex-row min-[901px]:overflow-hidden", tall)}>
       <DialogTitle className="sr-only">{c.hook || "Untitled clip"}</DialogTitle>
       <DialogDescription className="sr-only">Watch, edit and post this clip</DialogDescription>
       <DialogClose asChild>
@@ -220,88 +236,100 @@ function ClipEditor({ job: j, clip: c }: { job: VJob; clip: VClip }) {
           <XIcon />
         </Button>
       </DialogClose>
-      <div key={c.status + (c.version ?? 0)} className="relative grid min-h-80 place-items-center bg-frame max-[900px]:max-h-[60svh]">
+      <div key={c.status + (c.version ?? 0)} className={cn("grid shrink-0 place-items-center bg-frame max-[900px]:h-[60svh] min-[901px]:aspect-[9/16]", tall)}>
         {c.status === "done" ? (
-          <video src={media(j, c.file) + "?v=" + (c.version ?? 0)} poster={media(j, c.cover) + "?v=" + (c.version ?? 0)} controls autoPlay playsInline className="block aspect-[9/16] max-h-[calc(100svh-32px)] w-full object-contain max-[900px]:max-h-[60svh]" />
+          <video src={media(j, c.file) + "?v=" + (c.version ?? 0)} poster={media(j, c.cover) + "?v=" + (c.version ?? 0)} controls autoPlay playsInline className="block size-full object-contain" />
         ) : c.status === "error" ? (
           <p className="p-5 text-center text-[13px] text-bad">{c.error || "Could not make this clip."}</p>
         ) : (
           <p className="animate-pulse p-5 text-center text-[13px] font-medium text-frame-dim motion-reduce:animate-none">{making(j, c)}</p>
         )}
       </div>
-      <div className="flex flex-col gap-3.5 overflow-auto p-5 pr-5 min-[901px]:max-h-[calc(100svh-32px)]">
-        <div className="pr-8">
-          <Badge variant={(c.score ?? 0) >= 80 ? "brand" : "default"} className={cn((c.score ?? 0) >= 60 && (c.score ?? 0) < 80 && "bg-brand-line text-brand-ink")}>{badge}</Badge>
-          {c.reason && <p className="mt-2 text-[13px] text-dim">{c.reason}</p>}
-        </div>
 
-        <h3 className="mt-1.5 text-[13px] font-semibold text-dim">On the video</h3>
-        <label className={field}>Big text<input className={control} value={f.hook} onChange={(e) => set({ hook: e.target.value })} /></label>
-        <label className="inline-flex cursor-pointer items-center gap-2 text-sm text-foreground">
-          <input type="checkbox" checked={f.captions} onChange={(e) => set({ captions: e.target.checked })} className="size-4 accent-brand-deep" />
-          Generate captions
-        </label>
-        <div className="grid grid-cols-2 gap-3 max-[560px]:grid-cols-1">
-          <label className={field}>Caption style
-            <select className={control} value={f.style} disabled={!f.captions} onChange={(e) => set({ style: e.target.value })}>
-              {Object.entries(status?.styles ?? {}).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
-            </select>
-          </label>
-          <label className={field}>Layout
-            <select className={control} value={f.layout} onChange={(e) => set({ layout: e.target.value })}>
-              {Object.entries(status?.layouts ?? {}).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
-            </select>
-          </label>
-          <label className={field}>Start (seconds)<input type="number" step={0.5} className={control} value={f.start} onChange={(e) => set({ start: e.target.value })} /></label>
-          <label className={field}>End (seconds)<input type="number" step={0.5} className={control} value={f.end} onChange={(e) => set({ end: e.target.value })} /></label>
-        </div>
+      <div className="flex min-w-0 flex-col min-[901px]:min-h-0 min-[901px]:w-[440px]">
+        <WhyClip c={c} className="px-5 pt-5 pr-14" />
+        <Tabs value={tab} onValueChange={setTab} className="gap-0 min-[901px]:min-h-0 min-[901px]:flex-1">
+          <TabsList className="mx-5 mt-4 w-auto">
+            <TabsTrigger value="edit"><PencilIcon />Edit</TabsTrigger>
+            <TabsTrigger value="post"><SendIcon />Post</TabsTrigger>
+          </TabsList>
 
-        <h3 className="mt-1.5 text-[13px] font-semibold text-dim">Post text</h3>
-        <label className={field}>Title<input className={control} value={f.title} onChange={(e) => set({ title: e.target.value })} /></label>
-        <label className={field}>Description<textarea rows={2} className={cn(control, "h-auto py-2")} value={f.description} onChange={(e) => set({ description: e.target.value })} /></label>
-        <Button
-          type="button"
-          className="self-start"
-          disabled={busy}
-          onClick={() =>
-            run(async () => {
-              await send(path + "/render", { ...f, start: Number(f.start), end: Number(f.end) })
-              toast("Re-making the clip…", "ok")
-              await refreshSync()
-            })
-          }
-        >
-          <ScissorsIcon />Save and re-make clip
-        </Button>
-
-        <h3 className="mt-1.5 text-[13px] font-semibold text-dim">Post it</h3>
-        <PostPills clip={c} />
-        {accounts.length ? (
-          <>
-            <div className="flex flex-wrap gap-x-4 gap-y-2">
-              {accounts.map((a) => (
-                <label key={a.id} className="inline-flex cursor-pointer items-center gap-2 text-sm text-foreground">
-                  <input
-                    type="checkbox" className="size-4 accent-brand-deep" checked={accs.includes(a.id)}
-                    onChange={(e) => setAccs((x) => (e.target.checked ? [...x, a.id] : x.filter((y) => y !== a.id)))}
-                  />
-                  {a.label} · {a.name}
+          <TabsContent value="edit" className="flex flex-col gap-5 overflow-auto p-5">
+            <section className="flex flex-col gap-3">
+              <h3 className={heading}>On the video</h3>
+              <label className={field}>Big text<input className={control} value={f.hook} onChange={(e) => set({ hook: e.target.value })} /></label>
+              <Ideas label="Big text ideas" options={c.hooks} value={f.hook} pick={(hook) => set({ hook })} />
+              <div className="grid grid-cols-2 gap-3 max-[560px]:grid-cols-1">
+                <label className={field}>Caption style
+                  <select className={control} value={f.style} disabled={!f.captions} onChange={(e) => set({ style: e.target.value })}>
+                    {Object.entries(status?.styles ?? {}).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+                  </select>
                 </label>
-              ))}
-            </div>
-            <div className="flex flex-wrap gap-2">
-              <Button type="button" variant="primary" disabled={busy} onClick={() => post(true)}><SendIcon />Post now</Button>
-              <Button type="button" disabled={busy} onClick={() => post(false)}>Add to queue</Button>
-            </div>
-          </>
-        ) : (
-          <p className="text-[13px] text-dim">No accounts connected yet. Connect one in Settings.</p>
-        )}
+                <label className={field}>Layout
+                  <select className={control} value={f.layout} onChange={(e) => set({ layout: e.target.value })}>
+                    {Object.entries(status?.layouts ?? {}).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+                  </select>
+                </label>
+              </div>
+              <label className="inline-flex cursor-pointer items-center gap-2 self-start text-sm text-foreground">
+                <input type="checkbox" checked={f.captions} onChange={(e) => set({ captions: e.target.checked })} className="size-4 accent-brand-deep" />
+                Generate captions
+              </label>
+              {/* Start and end are changed in the clip editor, with the video, its words and a timeline */}
+              {!busyJob(j) && (
+                <DialogClose asChild>
+                  <Link to={paths.editor(j.id, c.id)} state={{ back: true }} className="inline-flex items-center gap-1.5 self-start text-[13px] font-medium text-brand-deep underline-offset-4 hover:underline">
+                    <PencilIcon className="size-3.5" />Change start and end in the editor
+                  </Link>
+                </DialogClose>
+              )}
+            </section>
 
-        <div className="mt-auto flex flex-wrap gap-2 border-t border-line pt-3">
-          {c.status === "done" && <Button asChild><a href={media(j, c.file) + "?download=1"}><DownloadIcon />Download</a></Button>}
-          <Button type="button" onClick={() => copyPostText(c)}><CopyIcon />Copy post text</Button>
-          <SendToCampaign clip={c} wide />
+            <section className="flex flex-col gap-3 border-t border-line pt-5">
+              <h3 className={heading}>Post text</h3>
+              <label className={field}>Title<input className={control} value={f.title} onChange={(e) => set({ title: e.target.value })} /></label>
+              <Ideas label="Title ideas" options={c.titles} value={f.title} pick={(title) => set({ title })} />
+              <label className={field}>Description<textarea rows={3} className={cn(control, "h-auto resize-y py-2")} value={f.description} onChange={(e) => set({ description: e.target.value })} /></label>
+            </section>
+          </TabsContent>
+
+          <TabsContent value="post" className="flex flex-col gap-4 overflow-auto p-5">
+            <PostPills clip={c} />
+            {accounts.length ? (
+              <section className="flex flex-col gap-2">
+                <h3 className={heading}>Post to</h3>
+                {accounts.map((a) => (
+                  <label key={a.id} className="flex cursor-pointer items-center gap-3 rounded-lg border border-line-2 px-3 py-2.5 text-sm text-foreground transition-colors hover:bg-muted has-checked:border-brand-deep has-checked:bg-brand-soft">
+                    <input
+                      type="checkbox" className="size-4 accent-brand-deep" checked={accs.includes(a.id)}
+                      onChange={(e) => setAccs((x) => (e.target.checked ? [...x, a.id] : x.filter((y) => y !== a.id)))}
+                    />
+                    {a.label} · {a.name}
+                  </label>
+                ))}
+                <p className="text-[13px] text-dim">The title and description from the Edit tab go with it.</p>
+              </section>
+            ) : (
+              <p className="text-[13px] text-dim">No accounts connected yet. Connect one in Settings.</p>
+            )}
+          </TabsContent>
+        </Tabs>
+
+        {/* Always in view: the small tools on the left, the main button of the open tab on the right */}
+        <div className="sticky bottom-0 mt-auto flex flex-wrap items-center gap-1 border-t border-line bg-background px-4 py-3">
+          {c.status === "done" && <IconButton label="Download" href={media(j, c.file) + "?download=1"}><DownloadIcon /></IconButton>}
+          <IconButton label="Copy post text" onClick={() => copyPostText(c)}><CopyIcon /></IconButton>
+          <SendToCampaign clip={c} />
+          <div className="ml-auto flex flex-wrap gap-2">
+            {tab === "edit" ? (
+              <Button type="button" variant="primary" disabled={busy} onClick={remake}><ScissorsIcon />Save and re-make clip</Button>
+            ) : accounts.length ? (
+              <>
+                <Button type="button" disabled={busy} onClick={() => post(false)}>Add to queue</Button>
+                <Button type="button" variant="primary" disabled={busy} onClick={() => post(true)}><SendIcon />Post now</Button>
+              </>
+            ) : null}
+          </div>
         </div>
       </div>
     </DialogContent>
