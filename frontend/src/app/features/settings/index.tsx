@@ -1,6 +1,6 @@
 // Settings (APP-SET): the section links on the left, the section on the right. The router has already checked that
 // the tab in the address is one this user may see (settingsTabs()).
-import type { ComponentType } from "react"
+import { useEffect, useRef, type ComponentType } from "react"
 import { Link, useParams } from "react-router"
 import { cn } from "cn"
 import { FolderIcon, LockIcon, PlugIcon, UserIcon, ZapIcon } from "lucide-react"
@@ -24,13 +24,22 @@ export default function Settings() {
   const { tab = "" } = useParams()
   const tabs = settingsTabs(useStatus())
   const Section = SECTIONS[tab]?.[1]
+  const nav = useRef<HTMLElement>(null)
+  // On a phone the section links scroll sideways: keep the open one in view. Again once the fonts are in, because
+  // the links get wider then. scroll-px-6 keeps a margin from the edge.
+  useEffect(() => {
+    const show = () => nav.current?.querySelector("[aria-current=page]")?.scrollIntoView({ block: "nearest", inline: "nearest" })
+    show()
+    document.fonts?.ready.then(show)
+  }, [tab])
 
   return (
     <PageBody>
       <div className="grid items-start gap-6 @min-[760px]/main:grid-cols-[240px_minmax(0,1fr)] @min-[760px]/main:gap-8">
         <nav
+          ref={nav}
           aria-label="Settings sections"
-          className="-mx-4 flex gap-1 overflow-x-auto px-4 pb-1 @min-[640px]/main:-mx-8 @min-[640px]/main:px-8 @min-[760px]/main:sticky @min-[760px]/main:top-[76px] @min-[760px]/main:mx-0 @min-[760px]/main:flex-col @min-[760px]/main:overflow-visible @min-[760px]/main:p-0"
+          className="-mx-4 flex scroll-px-6 gap-1 overflow-x-auto px-4 pb-1 @min-[640px]/main:-mx-8 @min-[640px]/main:px-8 @min-[760px]/main:sticky @min-[760px]/main:top-[76px] @min-[760px]/main:mx-0 @min-[760px]/main:flex-col @min-[760px]/main:overflow-visible @min-[760px]/main:p-0"
         >
           {tabs.map((t) => {
             const Icon = SECTIONS[t.key][0]
