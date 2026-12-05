@@ -257,7 +257,8 @@ export function Admin() {
 function Bars({ rows, k, fmt, label }: { rows: Overview["daily"]; k: "signups" | "tokens" | "calls"; fmt: (v: number) => string; label: string }) {
   const W = 640, H = 190, pl = 44, pt = 10, pb = 22, cw = W - pl, ch = H - pt - pb
   const max = Math.max(...rows.map((r) => r[k] || 0), 0)
-  const top = max || 1, step = cw / (rows.length || 1), bw = Math.max(3, step - 4)
+  const top = Math.max(2, Math.ceil(max / 2) * 2) // even, so the middle line is a whole number
+  const step = cw / (rows.length || 1), bw = Math.max(3, step - 4)
   return (
     <svg viewBox={`0 0 ${W + 14} ${H}`} role="img" aria-label={label} className="block h-auto w-full text-[11px] [&_text]:fill-faint">
       {[0, 1, 2].map((i) => {
