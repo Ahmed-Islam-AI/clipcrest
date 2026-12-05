@@ -66,21 +66,16 @@ if (-not $haveFfmpeg) {
     }
 }
 
-# ---- Private Python folder + packages (only reinstalled when requirements.txt changes)
+# ---- Private Python folder + packages (only reinstalled when the package list changes)
 $Venv = Join-Path $Root ".venv"
 $VPy = Join-Path $Venv "Scripts\python.exe"
 $Stamp = Join-Path $Venv "requirements.sha"
 $Hash = (Get-FileHash (Join-Path $Root "requirements.txt") -Algorithm SHA256).Hash
-if ((Get-Command uv -ErrorAction SilentlyContinue) -and (Test-Path (Join-Path $Root "pyproject.toml"))) {
-    # uv looks after .venv here (pyproject.toml and uv.lock). After an update brings a new requirements.txt,
-    # its versions are copied into pyproject.toml first. Then uv makes .venv match the lock (instant when it does).
-    if (-not (Test-Path $Stamp) -or (Get-Content $Stamp -Raw).Trim() -ne $Hash) {
-        Say "Installing packages with uv (one time)..." "Cyan"
-        uv add -r requirements.txt
-        if ($LASTEXITCODE -ne 0) { Fail "Installing packages failed. Check your internet connection and run this again." }
-        Set-Content -Path $Stamp -Value $Hash
-    }
-    uv sync -q
+if ((Get-Command uv -ErrorAction SilentlyContinue) -and (Test-Path (Join-Path $Root "uv.lock"))) {
+    # uv looks after .venv here: it makes .venv match pyproject.toml and uv.lock exactly (instant when it already does).
+    # --frozen means it only reads those two files and never rewrites them, so updating ClipCrest stays clean.
+    if (-not (Test-Path $VPy)) { Say "Installing packages with uv (one time)..." "Cyan" }
+    uv sync --frozen -q
     if ($LASTEXITCODE -ne 0) { Fail "Installing packages failed. Check your internet connection and run this again." }
 } else {
 if (-not (Test-Path $VPy)) {
