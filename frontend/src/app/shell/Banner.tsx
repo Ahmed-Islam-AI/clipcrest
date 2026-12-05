@@ -1,18 +1,18 @@
 import { useState, type FormEvent, type ReactNode } from "react"
 import { useLocation, useNavigate } from "react-router"
 import { cn } from "cn"
-import { ArrowUpFromLineIcon, CircleAlertIcon, CopyIcon, PlusIcon, ZapIcon } from "lucide-react"
+import { ArrowUpFromLineIcon, CircleAlertIcon, CopyIcon, PlusIcon, UnplugIcon, ZapIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogTitle } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { send } from "../api"
 import { paths, viewOf } from "../paths"
-import { refreshStatus, useStatus } from "../sync"
+import { refreshStatus, useServerDown, useStatus } from "../sync"
 import { toast } from "../toast"
 import type { Update } from "../types"
 
-// The one banner under the top bar (APP-ERR-01..06, APP-UPD-01). At most one shows, in this order: ffmpeg missing,
-// drive full, AI not answering, new version, email not confirmed, AI not set up.
+// The one banner under the top bar (APP-ERR-01..06, APP-UPD-01). At most one shows, in this order: ClipCrest
+// stopped, ffmpeg missing, drive full, AI not answering, new version, email not confirmed, AI not set up.
 
 function Bar({ icon, alert, children, tone = "info" }: { icon: ReactNode; alert?: boolean; children: ReactNode; tone?: "info" | "warn" }) {
   return (
@@ -45,6 +45,14 @@ export function Banner() {
   const view = viewOf(useLocation().pathname)
   const [seen, setSeen] = useState(seenUpdate)
   const [how, setHow] = useState(false)
+  const down = useServerDown()
+  if (down) {
+    return (
+      <Bar alert tone="warn" icon={<UnplugIcon />}>
+        <Text><b>ClipCrest stopped.</b> Start it again, or check the connection. This page reconnects by itself.</Text>
+      </Bar>
+    )
+  }
   if (!status) return null
   const me = status.user, ai = status.ai, up = status.update
   const admin = !!me?.is_admin
