@@ -1,0 +1,77 @@
+/* The policies' text in legal.html. It is plain HTML filled in by the server, so it is styled here by element
+   rather than with Tailwind classes. Colours come from the theme tokens. */
+
+/* Which policy shows (LEGAL-01): the server writes <body data-page="terms|privacy|acceptable-use">, and the page
+   changes it when switching (LEGAL-04). Showing an article restarts its fade-in. */
+.legal-docs article {
+  display: none;
+}
+body[data-page="terms"] #terms,
+body[data-page="privacy"] #privacy,
+body[data-page="acceptable-use"] #acceptable-use {
+  display: block;
+  animation: legal-in 0.35s ease both;
+}
+@keyframes legal-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+.legal-docs {
+  font-size: 16px;
+  line-height: 1.7;
+  color: var(--text);
+}
+.legal-docs h1 {
+  margin: 0 0 6px;
+  font-size: clamp(30px, 4vw, 40px);
+  line-height: 1.15;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+.legal-docs .updated {
+  margin: 0 0 28px;
+  font-size: 14px;
+  color: var(--faint);
+}
+.legal-docs h2 {
+  margin: 34px 0 8px;
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.legal-docs p {
+  margin: 16px 0;
+}
+.legal-docs ul {
+  margin: 16px 0;
+  padding-left: 20px;
+  list-style: disc;
+}
+.legal-docs li {
+  margin: 4px 0;
+}
+.legal-docs li::marker {
+  color: var(--faint);
+}
+.legal-docs a {
+  color: var(--brand-deep);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  border-radius: 4px;
+}
+.legal-docs a:hover {
+  color: var(--text);
+}
+.legal-docs b,
+.legal-docs .caps {
+  font-weight: 600;
+}
+.legal-docs .box {
+  margin: 18px 0;
+  padding: 16px 18px;
+  border-radius: var(--r);
+  background: var(--muted);
+}
