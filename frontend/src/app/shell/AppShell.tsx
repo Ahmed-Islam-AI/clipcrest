@@ -41,6 +41,7 @@ export function AppShell() {
   const navigate = useNavigate()
   const { pathname } = useLocation()
   const view = viewOf(pathname)
+  const bare = view === "editor" // the clip editor gets the whole window: no sidebar on wide screens
   const phone = usePhone()
   const open = drawer.useOpen()
   const [mini, setMini] = useState(readMini)
@@ -91,9 +92,9 @@ export function AppShell() {
     <div className="flex h-svh overflow-hidden bg-background min-[900px]:bg-frame">
       <aside
         aria-label="Sidebar"
-        className={cn("surface-frame hidden shrink-0 bg-frame text-frame-text transition-[width] duration-200 min-[900px]:block", mini ? "w-[76px]" : "w-60")}
+        className={cn("surface-frame hidden shrink-0 bg-frame text-frame-text transition-[width] duration-200", !bare && "min-[900px]:block", mini ? "w-[76px]" : "w-60")}
       >
-        {!phone && <Sidebar mini={mini} onToggle={toggle} />}
+        {!phone && !bare && <Sidebar mini={mini} onToggle={toggle} />}
       </aside>
 
       <Sheet open={open && phone} onOpenChange={drawer.set}>
@@ -110,7 +111,7 @@ export function AppShell() {
         id="main"
         ref={main}
         onScroll={(e) => setStuck(e.currentTarget.scrollTop > 4)}
-        className="@container/main min-w-0 flex-1 overflow-y-auto bg-background [scrollbar-gutter:stable] min-[900px]:my-2 min-[900px]:mr-2 min-[900px]:rounded-xl"
+        className={cn("@container/main min-w-0 flex-1 overflow-y-auto bg-background [scrollbar-gutter:stable] min-[900px]:my-2 min-[900px]:mr-2 min-[900px]:rounded-xl", bare && "min-[900px]:ml-2")}
       >
         <Topbar stuck={stuck} ready={ready} />
         <Banner />
